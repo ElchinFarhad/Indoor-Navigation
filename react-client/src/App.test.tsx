@@ -57,3 +57,18 @@ test('an unknown destination shows a helpful message instead of crashing', () =>
   const { getByText } = render(<App />);
   expect(getByText(/destination not found/i)).toBeInTheDocument();
 });
+
+test('the Locoo product page leads into the app, and the app leads back to it', () => {
+  window.history.pushState({}, '', '/welcome');
+  const { getByText, getAllByText, container } = render(<App />);
+  expect(container.querySelector('.lc-hero h1')!.textContent).toContain('Find your way');
+  expect(getByText('Open a demo place')).toBeInTheDocument();
+  // every demo venue is offered, as a full page load that picks that venue
+  expect(container.querySelectorAll('.lc-try__card').length).toBe(3);
+  fireEvent.click(getAllByText('Start navigating')[0]);
+  expect(window.location.pathname).toBe('/');
+  expect(getByText(/choose your destination/i)).toBeInTheDocument();
+  // the Locoo logo in the top bar goes back to the product page
+  fireEvent.click(container.querySelector('.app-navbar__brand')!);
+  expect(window.location.pathname).toBe('/welcome');
+});
