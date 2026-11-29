@@ -361,6 +361,8 @@ writeVenue({
   store: {
     id: 'carrefour',
     order: 3,
+    // the venue a new visitor sees first
+    default: true,
     name: 'Carrefour Montesson (real data)',
     name_it: 'Carrefour Montesson (dati reali)',
     retailer: { id: 'carrefour', name: 'Carrefour' },

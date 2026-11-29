@@ -5,6 +5,7 @@ import path from 'path';
 // @ts-ignore: a CommonJS build script without type declarations
 import venues from '../../../scripts/venues.js';
 import { assembleVenue } from '../assemble';
+import { currentVenue, primeVenues } from '../venues';
 import { setLangForTests } from '../../i18n';
 import { Building } from '../../nav/building';
 import { compiled } from '../../test/venues';
@@ -47,6 +48,19 @@ describe('venue sources', () => {
     const market = compiled.find((c) => c.entry.id === 'supermarket')!.entry;
     expect(market.retailer.id).toBe('freshmart');
     expect(market.path).toBe(`freshmart/demo/${market.version}`);
+  });
+
+  it('opens the default venue for a visitor who has not chosen one', () => {
+    expect(compiled.filter((c) => c.entry.default).map((c) => c.entry.id)).toEqual(['carrefour']);
+    window.localStorage.removeItem('indoor-nav.venue');
+    primeVenues(compiled);
+    expect(currentVenue().id).toBe('carrefour');
+    // a choice the visitor made is kept
+    window.localStorage.setItem('indoor-nav.venue', 'supermarket');
+    primeVenues(compiled);
+    expect(currentVenue().id).toBe('supermarket');
+    window.localStorage.setItem('indoor-nav.venue', 'engineering');
+    primeVenues(compiled);
   });
 
   it('gives every shelf bay a location code that says where, not what', () => {

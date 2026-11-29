@@ -62,7 +62,7 @@ Because the code is permanent, a promotion or a re-shuffle touches only the CSV 
 ```
 
 `id` is the short name used in links (`?venue=supermarket`). `type` is `store` or `building`.
-Optional: `order` (position in the selector), `address`, `attribution`, `featured` (product ids
+Optional: `default: true` (the venue a visitor gets before choosing one; the Carrefour demo has it), `order` (position in the selector), `address`, `attribution`, `featured` (product ids
 offered before a search).
 
 `locations.csv`

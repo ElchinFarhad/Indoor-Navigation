@@ -1,6 +1,7 @@
 {
  "id": "carrefour",
  "order": 3,
+ "default": true,
  "name": "Carrefour Montesson (real data)",
  "name_it": "Carrefour Montesson (dati reali)",
  "retailer": {

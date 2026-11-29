@@ -180,6 +180,7 @@ function compileStore(dir) {
     version: store.version,
     path: `${store.retailer.id}/${store.store.id}/${store.version}`,
   };
+  if (store.default === true) entry.default = true;
   for (const key of Object.keys(store)) if (/^name_[a-z]{2}$/.test(key)) entry[key] = store[key];
   // Store-level facts travel with the map file.
   map.meta = Object.assign({}, map.meta, { name: store.name, type: entry.type });
