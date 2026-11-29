@@ -25,6 +25,8 @@ export interface VenueEntry {
   version: string;
   /** Folder of this version below venues/. */
   path: string;
+  /** The venue a visitor gets before choosing one (store.json "default"). */
+  default?: boolean;
 }
 
 export interface Venue extends VenueEntry {
@@ -50,7 +52,8 @@ function chosenId(entries: VenueEntry[]): string {
   } catch {
     /* no window / private mode: fall through to the default */
   }
-  return entries.some((v) => v.id === id) ? id! : entries[0].id;
+  if (entries.some((v) => v.id === id)) return id!;
+  return (entries.find((v) => v.default) || entries[0]).id;
 }
 
 function withNames(entries: VenueEntry[]): VenueEntry[] {

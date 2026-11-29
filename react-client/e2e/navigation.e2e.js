@@ -319,6 +319,17 @@ async function run() {
       if (m.type() === 'error') errors.push(m.text());
     });
     await page.addInitScript(installFakes);
+    // The scenarios run in the demo building unless they pick a venue; a new
+    // visitor would get the default one (scenario 8 checks that).
+    if (!options.freshVenue) {
+      await page.addInitScript(() => {
+        try {
+          if (!localStorage.getItem('indoor-nav.venue')) localStorage.setItem('indoor-nav.venue', 'engineering');
+        } catch (e) {
+          /* no storage */
+        }
+      });
+    }
     if (options.xr) await page.addInitScript(installFakeXr);
     if (options.before) await options.before(page);
     await page.goto(BASE + url);
@@ -743,7 +754,9 @@ async function run() {
       assert.ok(picks.every(Boolean), 'the catalogue has products in the sections used here');
       // Product photos come from Open Food Facts: answered locally so the test needs no network.
       const pixel = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
-      const page = await open('/?venue=carrefour', {
+      // A first visit, without choosing: the default venue is the Carrefour one.
+      const page = await open('/', {
+        freshVenue: true,
         before: (p) => p.route('**/*openfoodfacts.org/**', (route) => route.fulfill({ status: 200, contentType: 'image/png', body: pixel })),
       });
       await page.waitForSelector('.shopping');
