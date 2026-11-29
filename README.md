@@ -87,7 +87,7 @@ npm install
 npm start
 ```
 
-Then open `http://localhost:3000`. The interface follows the phone's language (English or Italian);
+Then open `http://localhost:3000`. The product page, **Locoo**, is at `/welcome` (the logo in the top bar leads there); its buttons open the app. The interface follows the phone's language (English or Italian);
 `EN` / `IT` in the top bar switches it, as does `?lang=it` in the address.
 
 Production build (static files in `react-client/build`):
