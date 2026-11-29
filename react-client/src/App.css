@@ -2658,3 +2658,199 @@ body {
     display: none;
   }
 }
+
+/* ==========================================================================
+   Locoo look: the app pages share the product page's light, rounded style
+   ========================================================================== */
+
+/* top bar: light, like the product page */
+.app-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  background: rgba(248, 250, 254, 0.9);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+
+.app-navbar__link {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.app-navbar__link:hover {
+  color: var(--accent);
+}
+
+.app-navbar__link.is-active {
+  color: var(--accent-deep);
+  background: var(--sand);
+}
+
+.app-navbar__lang {
+  border-color: rgba(28, 42, 91, 0.2);
+  color: var(--ink);
+}
+
+.app-navbar__lang:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* hero: light gradient, navy headline, blue accents */
+.hero {
+  background:
+    radial-gradient(70% 90% at 85% 0%, rgba(214, 228, 255, 0.95), rgba(248, 250, 254, 0) 70%),
+    var(--sand-light);
+  color: var(--ink);
+  padding: 1.6rem 1rem 3.4rem;
+}
+
+.hero h1 {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(2.1rem, 8vw, 3.2rem);
+  line-height: 1.02;
+  color: var(--ink);
+}
+
+.hero__eyebrow {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.hero__lead {
+  color: var(--ink-soft);
+  font-size: 1.05rem;
+}
+
+.hero__lead--here {
+  background: #ffffff;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--sand);
+}
+
+.venue-pill {
+  background: #ffffff;
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1.5px var(--sand), 0 2px 8px rgba(28, 42, 91, 0.05);
+}
+
+.venue-pill select {
+  color: var(--ink);
+}
+
+.search {
+  border-radius: 999px;
+  padding: 0 1.25rem;
+  height: 3.4rem;
+  box-shadow: inset 0 0 0 1.5px var(--line), var(--shadow);
+}
+
+.search:focus-within {
+  box-shadow: 0 0 0 3px rgba(43, 98, 240, 0.35), var(--shadow);
+}
+
+/* lists and cards */
+.chip {
+  border-color: transparent;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+
+.chip.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 6px 16px rgba(43, 98, 240, 0.28);
+}
+
+.section-title {
+  color: var(--accent);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.room,
+.browse,
+.shopping {
+  border-color: transparent;
+  box-shadow: var(--shadow);
+}
+
+.room__go {
+  box-shadow: 0 4px 12px rgba(43, 98, 240, 0.3);
+}
+
+.content--prose h1,
+.content--prose h2,
+.shopping__head h2,
+.sheet h2,
+.panel__head h3,
+.nav-card__body strong {
+  font-family: var(--display);
+  letter-spacing: -0.01em;
+}
+
+.content--prose h1 {
+  font-weight: 700;
+}
+
+.steps--light b,
+.room__badge {
+  color: var(--ink);
+}
+
+/* buttons: pill shaped, as on the product page */
+.btn-nav {
+  border-radius: 999px;
+}
+
+.btn-nav--primary {
+  box-shadow: 0 8px 20px rgba(43, 98, 240, 0.28);
+}
+
+.btn-nav--soft {
+  background: var(--sand);
+  color: var(--accent-deep);
+}
+
+/* navigation screen: navy banner and sheets, white bar */
+.nav-banner {
+  background: rgba(28, 42, 91, 0.92);
+  box-shadow: 0 12px 30px rgba(15, 22, 50, 0.32);
+}
+
+.nav-banner__text strong {
+  font-family: var(--display);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.nav-bar {
+  box-shadow: 0 12px 30px rgba(15, 22, 50, 0.22);
+}
+
+.nav-bar__summary strong {
+  font-family: var(--display);
+}
+
+.sheet,
+.cta-bar {
+  background: var(--slate);
+}
+
+.sheet__eyebrow {
+  color: var(--sage);
+  font-weight: 700;
+}
+
+.panel {
+  border-radius: 28px 28px 0 0;
+}
+
+/* Small details in lime, the brand's second accent */
+.dot {
+  background: var(--sage);
+  box-shadow: 0 0 0 4px rgba(198, 240, 77, 0.35);
+}

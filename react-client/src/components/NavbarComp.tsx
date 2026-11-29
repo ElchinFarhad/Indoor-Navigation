@@ -11,7 +11,7 @@ const NavbarComp = () => {
       <Container>
         {/* The brand leads to the product page; Home stays the app itself. */}
         <Navbar.Brand as={Link} to="/welcome" className="app-navbar__brand" aria-label={t('About Locoo')}>
-          <Logo size={30} light />
+          <Logo size={30} />
         </Navbar.Brand>
         <Nav className="ms-auto">
           <NavLink to="/" end className={({ isActive }) => `app-navbar__link app-navbar__link--home${isActive ? ' is-active' : ''}`}>

@@ -1,25 +1,26 @@
 :root {
-  /* The original palette of the project (slate navbar, sage card, sand page)
-     kept as the base of the refreshed design. */
-  --slate: #525e75;
-  --slate-deep: #353e52;
-  --sage: #78938a;
-  --sand: #f1ddbf;
-  --sand-light: #fbf5ea;
-  --ink: #1c2330;
-  --ink-soft: #586173;
-  --line: rgba(28, 35, 48, 0.1);
+  /* Locoo palette (see components/Landing.css): navy, blue, lime, sky.
+     The old names are kept so that every screen picks the new colours up. */
+  --slate: #1c2a5b;
+  --slate-deep: #15204a;
+  --sage: #c6f04d;
+  --sand: #d6e4ff;
+  --sand-light: #f8fafe;
+  --ink: #1c2a5b;
+  --ink-soft: #55627f;
+  --line: rgba(28, 42, 91, 0.1);
   --card: #ffffff;
-  --accent: #1483dd;
-  --accent-deep: #0c5fb0;
+  --accent: #2b62f0;
+  --accent-deep: #1e4bc9;
   --route: #22b8f0;
   --good: #1fa55a;
   --warn: #d98a07;
   --bad: #d9443a;
-  --radius: 18px;
-  --shadow: 0 6px 24px rgba(28, 35, 48, 0.1);
+  --radius: 20px;
+  --shadow: 0 8px 28px rgba(28, 42, 91, 0.08);
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --display: 'Outfit Variable', 'Segoe UI', sans-serif;
 }
 
 html,
