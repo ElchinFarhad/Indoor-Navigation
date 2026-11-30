@@ -121,6 +121,14 @@ and the heading from the `deviceorientation` sensor.
 
   The QR calibration is the same in all three cases: it stores the offset between whatever the sensor
   calls zero and the map.
+- **Walking or shaking?** Every bounce the step detector finds goes through `nav/walkGate.ts` first.
+  A walk is only accepted after three steps in a walking rhythm (0.38–1.2 s apart, regular); those
+  steps are then released together, so no distance is lost, the dot just starts moving about a
+  second later. Bounces much stronger than walking (over 9 m/s² peak to valley, walking measures
+  about 3–6), steps faster than 2.6 per second, and bounces while the gyroscope reports fast rotation
+  (over 250°/s) are rejected and end the walk. A long pause (over 1.2 s) also ends it. Limit: a gentle
+  shake at walking pace without turning the phone still looks like walking. The field test records
+  the number of rejected bounces.
 - **Map matching.** The estimate lives on the corridor graph: a position is "`t` metres along the edge
   from → to" or "at a node". A step roughly along the current edge advances along it (scaled by the cosine
   of the misalignment); a step the other way turns the edge around.

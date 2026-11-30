@@ -99,7 +99,7 @@ describe('motion sensors: relative and absolute orientation', () => {
   it('uses relative (gyroscope based) readings as they are', () => {
     const { sensors, headings, truths } = run({ seconds: 10, truth: walk, absolute: false });
     expect(worstError(headings, truths)).toBeLessThan(0.01);
-    expect(sensors.status).toEqual({ absolute: false, headingSource: 'orientation', hasRotationRate: true });
+    expect(sensors.status).toEqual({ absolute: false, headingSource: 'orientation', hasRotationRate: true, rejectedSteps: 0 });
   });
 
   it('treats a browser that leaves out event.absolute as relative', () => {
@@ -115,7 +115,7 @@ describe('motion sensors: relative and absolute orientation', () => {
     expect(raw.sensors.status.headingSource).toBe('compass');
 
     const fixed = run({ seconds: 10, truth: walk, reported: fridge, absolute: true });
-    expect(fixed.sensors.status).toEqual({ absolute: true, headingSource: 'gyroscope', hasRotationRate: true });
+    expect(fixed.sensors.status).toEqual({ absolute: true, headingSource: 'gyroscope', hasRotationRate: true, rejectedSteps: 0 });
     // Real turns of 90 and 180 degrees are still followed, the fridge is not.
     expect(worstError(fixed.headings, fixed.truths)).toBeLessThan(1.5);
   });

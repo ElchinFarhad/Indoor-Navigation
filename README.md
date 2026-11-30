@@ -22,6 +22,8 @@ TypeScript, Three.js for the AR overlay, Dijkstra for routing. No backend, no GP
 
 More detail on how it works: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 Measuring accuracy on real phones: [docs/FIELD-TEST.md](docs/FIELD-TEST.md).
+For stores and decision makers (what it does, what a store provides, the pilot, privacy, limits):
+[docs/BUSINESS.md](docs/BUSINESS.md), in Italian [docs/BUSINESS.it.md](docs/BUSINESS.it.md).
 
 ## What it does
 
