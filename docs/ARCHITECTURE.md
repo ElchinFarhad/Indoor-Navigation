@@ -105,8 +105,22 @@ and the heading from the `deviceorientation` sensor.
 
 - **Heading calibration.** Indoors the sensor's zero direction is arbitrary (and the compass unreliable),
   so the tracker stores the offset between the sensor heading and the map heading measured at a marker.
-  The plain, gyroscope-based `deviceorientation` event is used on purpose rather than the compass-based
-  absolute one.
+  The plain `deviceorientation` event is used on purpose rather than `deviceorientationabsolute`.
+  Browsers normally fill it from the gyroscope, relative to an arbitrary start direction, but the W3C
+  specification also allows compass-based readings, flagged by `event.absolute === true`. The compass
+  is disturbed by steel shelving, fridges and checkouts, and those jumps would look like turns. So
+  `sensors/motion.ts` reads `event.absolute` on every event:
+  - `false` or missing: the reading is used as it is (`headingSource: 'orientation'`);
+  - `true` with a working gyroscope (`devicemotion.rotationRate`): the reading keeps its tilt (for the AR
+    view), but its turn about the vertical is replaced by the gyroscope's. The rotation rate is projected
+    on the vertical (earth "up" in device coordinates, from beta and gamma) and integrated between two
+    orientation events; the difference to the reading's own turn accumulates into a correction of alpha
+    (`headingSource: 'gyroscope'`);
+  - `true` without rotation rates: the compass is all there is (`headingSource: 'compass'`); the field
+    test records it, so such phones show up in the results.
+
+  The QR calibration is the same in all three cases: it stores the offset between whatever the sensor
+  calls zero and the map.
 - **Map matching.** The estimate lives on the corridor graph: a position is "`t` metres along the edge
   from → to" or "at a node". A step roughly along the current edge advances along it (scaled by the cosine
   of the misalignment); a step the other way turns the edge around.

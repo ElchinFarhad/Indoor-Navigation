@@ -59,6 +59,7 @@ const Privacy = () => {
 
         <h2>{t('What is stored on your phone')}</h2>
         <p>{t('To be useful the next time, the browser keeps a few settings on this device: your shopping list, the place and language you chose, and your sound settings. They are not cookies, are not sent to a server, and cannot be read by other sites.')}</p>
+        <p>{t('Only if the field-test mode for testers is turned on, a log of measured positions on the store map is also kept here, until it is cleared or deleted below.')}</p>
         <p>
           <button type="button" className="btn-nav btn-nav--soft" onClick={erase} disabled={count === 0}>
             {t('Delete what is stored on this phone')}
