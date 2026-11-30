@@ -880,7 +880,7 @@ async function run() {
       await page.click('.nav-fieldtest');
       await page.waitForSelector('.fieldtest-stats');
       assert.ok(/compass readings, turns taken from the gyroscope/.test(await page.textContent('.fieldtest-stats')));
-      await page.click('text=Checkpoint');
+      await page.click('.fieldtest-actions button:has-text("Checkpoint")');
       await waitForBanner(page, /Tap where you are/);
       await page.click(`[data-node="${lobby.id}"]`);
       await waitForToast(page, /Checkpoint saved: \d+\.\d m off/);
@@ -890,7 +890,8 @@ async function run() {
       await shot(page, 'fieldtest-checkpoint');
 
       step('a marker scan is recorded by itself');
-      await page.click('button:has-text("3D")');
+      await page.click('.nav-bar button:has-text("AR")');
+      await page.waitForSelector('.ar-view__video');
       await showMarker(page, lobby, -90);
       await page.waitForFunction(() => /Test · 2/.test(document.querySelector('.nav-fieldtest').textContent), null, { timeout: 12000 });
       await page.evaluate(() => window.__camera.hide());

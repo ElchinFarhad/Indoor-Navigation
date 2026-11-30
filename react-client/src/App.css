@@ -578,6 +578,11 @@
   fill: rgba(20, 131, 221, 0.38);
 }
 
+/* The position dot is drawn over the markers but must not block tapping them. */
+.map-view__me {
+  pointer-events: none;
+}
+
 .map-view__me-rim {
   fill: #ffffff;
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
