@@ -3,12 +3,14 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Detection } from '../ar/types';
 import { AudioGuide, AudioMode } from '../audio/guide';
 import { building } from '../db/dijkstra';
+import { currentVenue } from '../db/venues';
 import { plural, t } from '../i18n';
 import { Announcer } from '../nav/announcer';
 import { NavNode } from '../nav/building';
 import { formatDistance, Mat3, mat3Multiply } from '../nav/geometry';
 import { NavEvent, NavigationSession, NavSnapshot } from '../nav/navigator';
 import { entranceNode, ShoppingTrip } from '../nav/shopping';
+import { FieldLog, fieldTestEnabled } from '../nav/fieldTest';
 import { yawMatrix } from '../nav/orientation';
 import { bestSighting } from '../nav/qrPose';
 import { WalkSimulator } from '../nav/simulator';
@@ -19,6 +21,7 @@ import KindIcon from './KindIcon';
 import ManeuverIcon from './ManeuverIcon';
 import MapView from './MapView';
 import { AudioPanel, FixPanel, StepsPanel } from './NavPanels';
+import FieldTestPanel from './FieldTestPanel';
 import TripPanel from './TripPanel';
 
 // Three.js is only needed once the camera view opens: keep it out of the first load.
@@ -30,7 +33,7 @@ const RECAL = 5;
 type Phase = 'intro' | 'running';
 type Source = 'camera' | 'demo' | 'manual';
 type View = 'ar' | 'map';
-type PanelName = 'steps' | 'audio' | 'fix' | 'trip' | 'leave' | null;
+type PanelName = 'steps' | 'audio' | 'fix' | 'trip' | 'leave' | 'fieldtest' | null;
 
 interface Toast {
   id: number;
@@ -115,6 +118,10 @@ const QrScanner = () => {
   const [audioMode, setAudioMode] = useState<AudioMode>(guide.mode);
   const [mapFloor, setMapFloor] = useState<number | null>(null);
   const [picking, setPicking] = useState(false);
+  // Field test (`?fieldtest=1`): measurements for tuning, kept on the device.
+  const [fieldLog] = useState<FieldLog | null>(() => (fieldTestEnabled(location.search) ? new FieldLog(building, { venue: currentVenue().id }) : null));
+  const [checkpointing, setCheckpointing] = useState(false);
+  const [, setFieldVersion] = useState(0);
   const [facing, setFacing] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [panel, setPanel] = useState<PanelName>(null);
@@ -164,6 +171,15 @@ const QrScanner = () => {
         case 'fix':
           setScanning(false);
           setPicking(false);
+          if (fieldLog && event.detail && !event.first && event.correction !== null && event.detail.steps > 0) {
+            fieldLog.marker(
+              event.node,
+              { correction: event.correction, ...event.detail },
+              { accuracy: event.detail.accuracy, heading: snap.heading, headingCalibrated: event.detail.headingCorrection !== null },
+              sensors.current ? sensors.current.status : null
+            );
+            setFieldVersion((v) => v + 1);
+          }
           if (event.first) {
             toast(t("You're at {place}", { place: building.displayName(event.node) }), 'good');
             vibrate(60);
@@ -210,7 +226,7 @@ const QrScanner = () => {
           break;
       }
     },
-    [toast, announcer, guide, trip, startId]
+    [toast, announcer, guide, trip, startId, fieldLog]
   );
 
   const snapshot = useSnapshot(session, onUpdate);
@@ -541,6 +557,49 @@ const QrScanner = () => {
     setMapFloor(node.floor);
   };
 
+  const beginCheckpoint = () => {
+    setPanel(null);
+    setScanning(false);
+    setPicking(false);
+    setCheckpointing(true);
+    setView('map');
+  };
+
+  const pickCheckpoint = (node: NavNode) => {
+    setCheckpointing(false);
+    if (!fieldLog) return;
+    const tr = session.tracker;
+    const entry = fieldLog.checkpoint(
+      node,
+      {
+        position: tr.position,
+        accuracy: tr.accuracy,
+        heading: tr.heading,
+        headingCalibrated: tr.headingCalibrated,
+        steps: tr.stepsSinceFix,
+        walked: tr.distanceSinceFix,
+      },
+      sensors.current ? sensors.current.status : null
+    );
+    setFieldVersion((v) => v + 1);
+    toast(entry.errorM === null ? t('Checkpoint saved') : t('Checkpoint saved: {distance} off', { distance: `${entry.errorM.toFixed(1)} m` }), 'info');
+  };
+
+  const exportFieldLog = (format: 'csv' | 'json') => {
+    if (!fieldLog) return;
+    const venue = currentVenue().id;
+    const body = format === 'csv' ? fieldLog.toCsv() : fieldLog.toJson({ venue, userAgent: navigator.userAgent });
+    const blob = new Blob([body], { type: format === 'csv' ? 'text/csv' : 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `locoo-fieldtest-${venue}-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.${format}`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
   const changeAudio = (mode: AudioMode) => {
     guide.unlock();
     guide.setMode(mode);
@@ -575,6 +634,9 @@ const QrScanner = () => {
   } else if (picking && !locating) {
     bannerTitle = t('Tap where you are');
     bannerDetail = t('Choose the nearest marker');
+  } else if (checkpointing) {
+    bannerTitle = t('Tap where you are');
+    bannerDetail = t('Field test: your position is not changed');
   } else if (snapshot.status === 'unreachable') {
     bannerIcon = 'uturn';
     bannerTitle = t('No route from here');
@@ -628,7 +690,7 @@ const QrScanner = () => {
         )}
         {showMap && (
           <div className="nav-map">
-            <MapView building={building} snapshot={snapshot} floor={shownFloor} onFloorChange={setMapFloor} onPickNode={picking ? pickStart : undefined} />
+            <MapView building={building} snapshot={snapshot} floor={shownFloor} onFloorChange={setMapFloor} onPickNode={picking ? pickStart : checkpointing ? pickCheckpoint : undefined} />
           </div>
         )}
         {phase === 'intro' && (
@@ -745,6 +807,12 @@ const QrScanner = () => {
         </button>
       )}
 
+      {phase === 'running' && fieldLog && !locating && (
+        <button type="button" className={`nav-fieldtest${checkpointing ? ' is-active' : ''}`} onClick={() => (checkpointing ? setCheckpointing(false) : setPanel('fieldtest'))}>
+          {checkpointing ? t('Cancel') : t('Test · {n}', { n: fieldLog.entries.length })}
+        </button>
+      )}
+
       {/* -------------------------------------------------------- bottom bar */}
       {phase === 'running' && !arrived && (
         <footer className="nav-bar">
@@ -852,6 +920,19 @@ const QrScanner = () => {
             <p className="panel__hint">{t('Scanning a QR marker sets this automatically. If you skip, the direction is worked out from your first steps.')}</p>
           </div>
         </div>
+      )}
+      {panel === 'fieldtest' && fieldLog && (
+        <FieldTestPanel
+          log={fieldLog}
+          sensors={sensors.current ? sensors.current.status : null}
+          onCheckpoint={beginCheckpoint}
+          onExport={exportFieldLog}
+          onClear={() => {
+            fieldLog.clear();
+            setFieldVersion((v) => v + 1);
+          }}
+          onClose={() => setPanel(null)}
+        />
       )}
       {panel === 'fix' && <FixPanel canScan={source === 'camera'} onScan={beginScan} onPick={beginPick} onClose={() => setPanel(null)} />}
 

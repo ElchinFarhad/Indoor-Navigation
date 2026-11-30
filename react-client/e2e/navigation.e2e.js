@@ -135,13 +135,18 @@ function installFakes() {
     alpha: 0,
     beta: 70,
     gamma: 0,
+    /** Report compass-based (absolute) orientation, as the specification allows; the gyroscope then reports no rotation. */
+    absolute: false,
     timer: null,
     start() {
       if (this.timer) return;
       this.timer = setInterval(() => {
         window.dispatchEvent(
-          new DeviceOrientationEvent('deviceorientation', { alpha: this.alpha, beta: this.beta, gamma: this.gamma, absolute: false })
+          new DeviceOrientationEvent('deviceorientation', { alpha: this.alpha, beta: this.beta, gamma: this.gamma, absolute: this.absolute })
         );
+        if (this.absolute) {
+          window.dispatchEvent(new DeviceMotionEvent('devicemotion', { rotationRate: { alpha: 0, beta: 0, gamma: 0 }, interval: 40 }));
+        }
       }, 40);
     },
     /** Emits the accelerometer signature of `steps` steps at a normal walking pace. */
@@ -848,6 +853,57 @@ async function run() {
       await page.waitForFunction(() => document.documentElement.lang === 'en');
       assert.strictEqual(await page.textContent('h1'), 'Privacy');
       assert.ok(/Nothing is stored|setting\(s\) stored/.test(await page.textContent('[role="status"]')));
+      await page.context().close();
+    }
+
+    /* ------------------------------------------------------------------ */
+    console.log('10. Field test: a phone with compass-based orientation, a checkpoint, a scan and the report');
+    {
+      const page = await open(`/qrScanner/${cafe.id}?fieldtest=1`);
+      await page.evaluate(() => (window.__sensors.absolute = true));
+      await page.click('text=Start camera navigation');
+      await page.waitForSelector('.ar-view__video');
+      await face(page, -90, 25);
+      await showMarker(page, entrance, -90);
+      await waitForBanner(page, /turn right/);
+      await page.evaluate(() => window.__camera.hide());
+      step('compass readings with a magnetic jump: the gyroscope says the phone did not turn');
+      await page.evaluate(() => (window.__sensors.alpha += 35));
+      await page.waitForTimeout(400);
+      let s = await state(page);
+      near(s.heading, -90, 6, 'heading ignores the compass jump');
+      await page.evaluate(() => (window.__sensors.alpha -= 35));
+      await walk(page, 10);
+
+      step('checkpoint at the lobby: tap it on the map without scanning');
+      const before = await state(page);
+      await page.click('.nav-fieldtest');
+      await page.waitForSelector('.fieldtest-stats');
+      assert.ok(/compass readings, turns taken from the gyroscope/.test(await page.textContent('.fieldtest-stats')));
+      await page.click('text=Checkpoint');
+      await waitForBanner(page, /Tap where you are/);
+      await page.click(`[data-node="${lobby.id}"]`);
+      await waitForToast(page, /Checkpoint saved: \d+\.\d m off/);
+      s = await state(page);
+      near(s.x, before.x, 0.01, 'the checkpoint does not move the position');
+      near(s.y, before.y, 0.01, 'the checkpoint does not move the position');
+      await shot(page, 'fieldtest-checkpoint');
+
+      step('a marker scan is recorded by itself');
+      await page.click('button:has-text("3D")');
+      await showMarker(page, lobby, -90);
+      await page.waitForFunction(() => /Test · 2/.test(document.querySelector('.nav-fieldtest').textContent), null, { timeout: 12000 });
+      await page.evaluate(() => window.__camera.hide());
+
+      step('download the report');
+      await page.click('.nav-fieldtest');
+      await shot(page, 'fieldtest-panel');
+      const [download] = await Promise.all([page.waitForEvent('download'), page.click('text=Download CSV')]);
+      const csv = fs.readFileSync(await download.path(), 'utf8').trim().split('\n');
+      assert.strictEqual(csv.length, 3, csv.join('\n'));
+      assert.ok(/^checkpoint,.*,true,gyroscope$/.test(csv[1]), csv[1]);
+      assert.ok(/^marker,.*,true,gyroscope$/.test(csv[2]), csv[2]);
+      assert.ok(/locoo-fieldtest-engineering-.*\.csv$/.test(download.suggestedFilename()), download.suggestedFilename());
       await page.context().close();
     }
 

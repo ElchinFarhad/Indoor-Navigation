@@ -421,6 +421,29 @@ const it: { [text: string]: string } = {
   'Started as a master’s thesis at Politecnico di Torino.': 'Nato come tesi di laurea magistrale al Politecnico di Torino.',
   More: 'Altro',
   'Open the app': 'Apri l’app',
+  // Field test (?fieldtest=1)
+  'Field test': 'Test sul campo',
+  'Stop at a marker without scanning it, tap Checkpoint and choose that marker on the map. Scans are recorded by themselves.':
+    'Fermati a un marker senza inquadrarlo, tocca Checkpoint e scegli quel marker sulla mappa. Le scansioni vengono registrate da sole.',
+  Checkpoints: 'Checkpoint',
+  'Marker scans': 'Scansioni dei marker',
+  'Error (median / max)': 'Errore (mediana / max)',
+  'Drift per 10 m': 'Deriva ogni 10 m',
+  'Heading error at markers': 'Errore di direzione ai marker',
+  'Orientation sensor': 'Sensore di orientamento',
+  'compass readings, turns taken from the gyroscope': 'dati della bussola, rotazioni prese dal giroscopio',
+  'compass readings, no gyroscope: turns may jump near metal': 'dati della bussola, senza giroscopio: vicino al metallo le rotazioni possono saltare',
+  'relative (gyroscope) readings': 'dati relativi (giroscopio)',
+  'no readings yet': 'nessun dato per ora',
+  Checkpoint: 'Checkpoint',
+  'Download CSV': 'Scarica CSV',
+  'Download report': 'Scarica il report',
+  'Test · {n}': 'Test · {n}',
+  'Checkpoint saved': 'Checkpoint salvato',
+  'Checkpoint saved: {distance} off': 'Checkpoint salvato: scarto di {distance}',
+  'Only if the field-test mode for testers is turned on, a log of measured positions on the store map is also kept here, until it is cleared or deleted below.':
+    'Solo se è attiva la modalità di test sul campo per i tester, qui viene conservato anche un registro delle posizioni misurate sulla mappa del negozio, finché non viene cancellato o eliminato qui sotto.',
+  'Field test: your position is not changed': 'Test sul campo: la tua posizione non viene modificata',
 };
 
 export default it;

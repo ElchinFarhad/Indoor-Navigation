@@ -36,6 +36,13 @@ export interface FixResult {
   correction: number | null;
   /** True if this marker differs from the previous fix. */
   newMarker: boolean;
+  /** How far the heading was off (marker heading - estimate), radians; `null` if either is unknown. */
+  headingCorrection: number | null;
+  /** Steps counted and metres walked since the previous fix. */
+  steps: number;
+  walked: number;
+  /** The tracker's own accuracy estimate just before the fix, metres. */
+  accuracyBefore: number;
 }
 
 export interface TrackedPosition {
@@ -204,6 +211,12 @@ export class PositionTracker {
     const correction =
       before && before.floor === node.floor ? distance(before, node) * this.building.metersPerUnit : null;
     const newMarker = this.lastFixNode !== node.id;
+    const headingBefore = this.headingCalibrated ? this.heading : null;
+    const headingCorrection =
+      headingBefore !== null && fix.heading !== undefined && fix.heading !== null ? angleDiff(fix.heading, headingBefore) : null;
+    const stepsBefore = this.steps;
+    const walkedBefore = this.walked;
+    const accuracyBefore = this.accuracyM;
 
     // Learn the step length from the stretch between two different markers.
     if (newMarker && this.lastFixNode !== null && this.steps >= 8 && this.walked > 3) {
@@ -269,7 +282,7 @@ export class PositionTracker {
     }
 
     this.checkFloorChange();
-    return { node, correction, newMarker };
+    return { node, correction, newMarker, headingCorrection, steps: stepsBefore, walked: walkedBefore, accuracyBefore };
   }
 
   /**

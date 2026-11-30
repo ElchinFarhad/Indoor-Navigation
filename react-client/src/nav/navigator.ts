@@ -22,12 +22,23 @@ import { PendingFloorChange, PositionTracker, TrackedPosition } from './tracker'
 export type NavStatus = 'locating' | 'navigating' | 'arrived' | 'unreachable';
 
 export type NavEvent =
-  | { type: 'fix'; node: NavNode; correction: number | null; first: boolean; rerouted: boolean }
+  | { type: 'fix'; node: NavNode; correction: number | null; first: boolean; rerouted: boolean; detail?: FixDetail }
   | { type: 'reroute' }
   | { type: 'wrong-way' }
   | { type: 'floor'; floor: number }
   | { type: 'approach'; maneuver: Maneuver }
   | { type: 'arrived'; confirmedByMarker: boolean };
+
+/** What a marker fix revealed about the estimate before it (for the field test). */
+export interface FixDetail {
+  /** Heading error found at the marker, radians, or null. */
+  headingCorrection: number | null;
+  /** Steps counted and metres walked since the previous fix. */
+  steps: number;
+  walked: number;
+  /** Accuracy the app claimed just before the fix, metres. */
+  accuracy: number;
+}
 
 export interface NavSnapshot {
   status: NavStatus;
@@ -160,7 +171,14 @@ export class NavigationSession {
     const events: NavEvent[] = [];
     if (result.newMarker || at - this.lastFixEventAt > 4000) {
       this.lastFixEventAt = at;
-      events.push({ type: 'fix', node: result.node, correction: result.correction, first, rerouted: false });
+      events.push({
+        type: 'fix',
+        node: result.node,
+        correction: result.correction,
+        first,
+        rerouted: false,
+        detail: { headingCorrection: result.headingCorrection, steps: result.steps, walked: result.walked, accuracy: result.accuracyBefore },
+      });
     }
     if (floorBefore !== null && floorBefore !== result.node.floor) {
       events.push({ type: 'floor', floor: result.node.floor });

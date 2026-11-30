@@ -116,6 +116,7 @@ that comes into the camera's view corrects it.
 - **Field tuning.** As for the building: step detection, step length and camera field of view were not
   measured on a phone. A supermarket adds trolleys (a phone on a trolley handle bounces differently from
   one in the hand, so the step detector will need a profile for it), crowded aisles and reflective floors.
+  The field-test mode (`?fieldtest=1`, see [FIELD-TEST.md](FIELD-TEST.md)) turns test walks into numbers.
 - **Open areas.** Fresh produce is often an open space rather than an aisle; the graph can model it with
   a few more nodes, but tracking in open areas is weaker than in aisles.
 - **Operations.** Markers wear out on a shop floor; a wall or shelf-end mounting (supported by the data

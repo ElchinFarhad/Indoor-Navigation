@@ -6,6 +6,7 @@ import { cameraToSensorWorld, headingOf, pitchOf, yawMatrix } from '../orientati
 import { estimateFocalPx, interpretCode, markerToWorld, ScannedCode } from '../qrPose';
 import { StepDetector } from '../stepDetector';
 import { PositionTracker } from '../tracker';
+import { FieldLog } from '../fieldTest';
 
 // The compact building of the thesis demo (see routing.test.ts).
 const building = new Building(thesis as RawGraph);
@@ -575,5 +576,59 @@ describe('external (WebXR) position updates', () => {
     expect(session.snapshot.position!.x).toBeCloseTo(before.x);
     session.endExternalTracking();
     session.handleOrientation(0);
+  });
+});
+
+describe('field test log', () => {
+  const sensors = { absolute: true, headingSource: 'gyroscope' as const, hasRotationRate: true };
+
+  it('records what each marker fix found, and checkpoint errors', () => {
+    const session = new NavigationSession(building, id('G'), { now: () => 0, stepLength: 0.6 });
+    const log = new FieldLog(building, { persist: false });
+    session.subscribe((snap, e) => {
+      if (e && e.type === 'fix' && e.detail && !e.first && e.correction !== null && e.detail.steps > 0) {
+        log.marker(e.node, { correction: e.correction, ...e.detail }, { accuracy: e.detail.accuracy, heading: snap.heading, headingCalibrated: true }, sensors);
+      }
+    });
+    session.handleOrientation(wrapAngle(-Math.PI / 2 - 1.234));
+    session.handleSighting(sighting('C', -Math.PI / 2));
+    const { truth } = simulateWalk(session, [node('C'), node('F')], { stepLength: 0.72, noiseDeg: 4 });
+
+    // Checkpoint at F before scanning: the error is the distance from the estimate to F.
+    const tr = session.tracker;
+    const cp = log.checkpoint(
+      node('F'),
+      { position: tr.position, accuracy: tr.accuracy, heading: tr.heading, headingCalibrated: tr.headingCalibrated, steps: tr.stepsSinceFix, walked: tr.distanceSinceFix },
+      sensors
+    );
+    expect(cp.errorM).toBeCloseTo(errorMeters(session, node('F')), 1);
+    expect(cp.steps).toBeGreaterThan(5);
+    expect(distance(truth, node('F')) * MPU).toBeLessThan(0.5);
+
+    // A heading 20 degrees off shows up as the marker's heading correction
+    // (only a full 3D pose may correct a calibrated heading, hence cameraToWorld).
+    const solid = { ...sighting('F', -Math.PI / 2 + 20 * DEG), cameraToWorld: [1, 0, 0, 0, 1, 0, 0, 0, 1] as any };
+    session.handleSighting(solid);
+    const mk = log.entries[log.entries.length - 1];
+    expect(mk.kind).toBe('marker');
+    expect(mk.errorM).toBeCloseTo(cp.errorM as number, 1);
+    expect(mk.headingErrorDeg).not.toBeNull();
+    expect(Math.abs(mk.headingErrorDeg as number)).toBeGreaterThan(10);
+    expect(mk.walkedM).toBeGreaterThan(3);
+    expect(mk.absolute).toBe(true);
+
+    const sum = log.summary();
+    expect(sum.checkpoints).toBe(1);
+    expect(sum.markers).toBe(1);
+    expect(sum.medianErrorM).toBe(cp.errorM);
+    expect(sum.errorPer10mM).toBeGreaterThan(0);
+    expect(sum.headingSource).toBe('gyroscope');
+
+    const csv = log.toCsv().trim().split('\n');
+    expect(csv[0]).toBe('kind,at,place,nodeId,floor,errorM,headingErrorDeg,steps,walkedM,accuracyM,headingDeg,headingCalibrated,absolute,headingSource');
+    expect(csv).toHaveLength(3);
+    expect(JSON.parse(log.toJson({ venue: 'test' })).summary.checkpoints).toBe(1);
+    log.clear();
+    expect(log.summary().checkpoints).toBe(0);
   });
 });
