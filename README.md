@@ -143,9 +143,11 @@ The app is a static site and needs HTTPS (for the camera and motion sensors); bo
 provide it.
 
 **GitHub Pages** (`.github/workflows/deploy-pages.yml`). Once: *Settings → Pages → Build and deployment →
-Source: GitHub Actions*. Every push to the default branch then runs the tests, builds the client for
-the `/<repository>/` sub-path and publishes it at `https://<user>.github.io/<repository>/`. It can also
-be started by hand from the *Actions* tab.
+Source: GitHub Actions*. Every push to the default branch then runs the tests, builds the client and
+publishes it at **https://locoo.it** (*Settings → Pages → Custom domain*; DNS: four `A` records for the
+domain to GitHub Pages' addresses and a `CNAME` for `www` to `<user>.github.io`). Without a custom domain
+GitHub serves it from `https://<user>.github.io/<repository>/`: set `PUBLIC_URL` in the workflow back to
+`/<repository>` for that. It can also be started by hand from the *Actions* tab.
 
 **Vercel** (`vercel.json`). Import the repository at vercel.com with the default settings; the file tells
 Vercel how to build `react-client` and to serve `index.html` for deep links. Every branch gets its own
