@@ -902,8 +902,8 @@ async function run() {
       const [download] = await Promise.all([page.waitForEvent('download'), page.click('text=Download CSV')]);
       const csv = fs.readFileSync(await download.path(), 'utf8').trim().split('\n');
       assert.strictEqual(csv.length, 3, csv.join('\n'));
-      assert.ok(/^checkpoint,.*,true,gyroscope$/.test(csv[1]), csv[1]);
-      assert.ok(/^marker,.*,true,gyroscope$/.test(csv[2]), csv[2]);
+      assert.ok(/^checkpoint,.*,true,gyroscope,0$/.test(csv[1]), csv[1]);
+      assert.ok(/^marker,.*,true,gyroscope,0$/.test(csv[2]), csv[2]);
       assert.ok(/locoo-fieldtest-engineering-.*\.csv$/.test(download.suggestedFilename()), download.suggestedFilename());
       await page.context().close();
     }

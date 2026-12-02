@@ -14,6 +14,8 @@ export interface StepEvent {
   time: number;
   /** Estimated step length in metres, before any per-user calibration. */
   length: number;
+  /** Height of the bounce (peak minus valley of the filtered magnitude), m/s^2. */
+  swing: number;
 }
 
 export interface StepDetectorOptions {
@@ -86,7 +88,7 @@ export class StepDetector {
       if (this.armed && time - this.lastStepTime >= this.minInterval) {
         const swing = Math.max(0.5, this.peak - Math.min(this.valley, 0));
         const length = Math.min(0.95, Math.max(0.4, this.k * Math.pow(swing * 2, 0.25)));
-        step = { time, length };
+        step = { time, length, swing };
         this.lastStepTime = time;
       }
       this.armed = false;

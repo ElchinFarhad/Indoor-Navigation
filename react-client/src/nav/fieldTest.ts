@@ -44,6 +44,8 @@ export interface FieldEntry {
   /** `event.absolute` of the orientation events, and how turns were measured. */
   absolute: boolean | null;
   headingSource: HeadingSource | null;
+  /** Bounces rejected as shaking since the sensors started (cumulative). */
+  rejectedSteps: number | null;
 }
 
 /** What the app knew just before or at the measurement. */
@@ -148,6 +150,7 @@ export class FieldLog {
       headingCalibrated: state.headingCalibrated,
       absolute: sensors ? sensors.absolute : null,
       headingSource: sensors ? sensors.headingSource : null,
+      rejectedSteps: sensors ? sensors.rejectedSteps : null,
     };
   }
 
@@ -222,7 +225,7 @@ export class FieldLog {
   toCsv(): string {
     const cols: (keyof FieldEntry)[] = [
       'kind', 'at', 'place', 'nodeId', 'floor', 'errorM', 'headingErrorDeg', 'steps', 'walkedM',
-      'accuracyM', 'headingDeg', 'headingCalibrated', 'absolute', 'headingSource',
+      'accuracyM', 'headingDeg', 'headingCalibrated', 'absolute', 'headingSource', 'rejectedSteps',
     ];
     const cell = (v: unknown) => {
       if (v === null || v === undefined) return '';

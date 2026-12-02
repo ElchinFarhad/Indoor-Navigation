@@ -580,7 +580,7 @@ describe('external (WebXR) position updates', () => {
 });
 
 describe('field test log', () => {
-  const sensors = { absolute: true, headingSource: 'gyroscope' as const, hasRotationRate: true };
+  const sensors = { absolute: true, headingSource: 'gyroscope' as const, hasRotationRate: true, rejectedSteps: 4 };
 
   it('records what each marker fix found, and checkpoint errors', () => {
     const session = new NavigationSession(building, id('G'), { now: () => 0, stepLength: 0.6 });
@@ -616,6 +616,7 @@ describe('field test log', () => {
     expect(Math.abs(mk.headingErrorDeg as number)).toBeGreaterThan(10);
     expect(mk.walkedM).toBeGreaterThan(3);
     expect(mk.absolute).toBe(true);
+    expect(mk.rejectedSteps).toBe(4);
 
     const sum = log.summary();
     expect(sum.checkpoints).toBe(1);
@@ -625,7 +626,7 @@ describe('field test log', () => {
     expect(sum.headingSource).toBe('gyroscope');
 
     const csv = log.toCsv().trim().split('\n');
-    expect(csv[0]).toBe('kind,at,place,nodeId,floor,errorM,headingErrorDeg,steps,walkedM,accuracyM,headingDeg,headingCalibrated,absolute,headingSource');
+    expect(csv[0]).toBe('kind,at,place,nodeId,floor,errorM,headingErrorDeg,steps,walkedM,accuracyM,headingDeg,headingCalibrated,absolute,headingSource,rejectedSteps');
     expect(csv).toHaveLength(3);
     expect(JSON.parse(log.toJson({ venue: 'test' })).summary.checkpoints).toBe(1);
     log.clear();

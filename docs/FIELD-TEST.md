@@ -24,6 +24,7 @@ Every entry also stores the app's own accuracy estimate, the heading, and what t
 phone's orientation sensor delivers:
 
 - `absolute`: the `event.absolute` flag of `deviceorientation` (`true` = compass based);
+- `rejectedSteps`: bounces the app rejected as shaking or not walking, since navigation started;
 - `headingSource`: `orientation` (relative, gyroscope based, used as it is), `gyroscope`
   (compass-based readings, turns taken from the raw gyroscope instead) or `compass`
   (compass-based readings and no gyroscope: turns can jump near metal).

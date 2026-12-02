@@ -5,6 +5,7 @@
 import { Mat3 } from '../nav/geometry';
 import { cameraToSensorWorld, headingOf } from '../nav/orientation';
 import { StepDetector } from '../nav/stepDetector';
+import { WalkGate } from '../nav/walkGate';
 
 export interface MotionCallbacks {
   /** Camera orientation in the sensor's own world frame, and the heading derived from it. */
@@ -34,6 +35,8 @@ export interface SensorStatus {
   headingSource: HeadingSource | null;
   /** True once `devicemotion` has delivered a rotation rate. */
   hasRotationRate: boolean;
+  /** Bounces that looked like steps but were rejected as shaking or not walking. */
+  rejectedSteps: number;
 }
 
 /** The fields of a `deviceorientation` event the app reads. */
@@ -137,6 +140,10 @@ export class MotionSensors {
 
   private callbacks: MotionCallbacks;
   private detector = new StepDetector();
+  /** Lets steps through only when they look like walking, not shaking. */
+  private gate = new WalkGate();
+  /** Fastest rotation (deg/s) since the last step candidate, or null without a gyroscope. */
+  private rotationPeak: number | null = null;
   private running = false;
 
   private absolute: boolean | null = null;
@@ -158,7 +165,7 @@ export class MotionSensors {
 
   /** What the sensors deliver on this phone; recorded by the field test. */
   get status(): SensorStatus {
-    return { absolute: this.absolute, headingSource: this.source, hasRotationRate: this.rateSeen };
+    return { absolute: this.absolute, headingSource: this.source, hasRotationRate: this.rateSeen, rejectedSteps: this.gate.rejected };
   }
 
   start() {
@@ -245,14 +252,19 @@ export class MotionSensors {
         }
       }
       this.lastRateAt = at;
+      const speed = Math.hypot(r.alpha as number, r.beta as number, r.gamma as number);
+      this.rotationPeak = this.rotationPeak === null ? speed : Math.max(this.rotationPeak, speed);
     }
     this.lastMotionAt = now;
 
     const a = e.accelerationIncludingGravity || e.acceleration;
     if (!a || a.x === null || a.y === null || a.z === null || a.x === undefined) return;
     this.hasMotion = true;
-    const step = this.detector.push(a.x as number, a.y as number, a.z as number, now);
-    if (step) this.callbacks.onStep(step.length / AVERAGE_STEP);
+    const candidate = this.detector.push(a.x as number, a.y as number, a.z as number, now);
+    if (!candidate) return;
+    const { steps } = this.gate.push(candidate, this.rotationPeak);
+    this.rotationPeak = null;
+    for (const step of steps) this.callbacks.onStep(step.length / AVERAGE_STEP);
   }
 }
 
