@@ -1,12 +1,11 @@
 # Architecture
 
 This document describes how the application works after the rework, and what changed relative to the
-version described in the thesis (*Indoor Navigation based on the plain browser*, Politecnico di Torino,
-2022).
+first version.
 
 ## 1. Starting point and what changed
 
-The thesis version: choose a room, scan a QR code, see an arrow on the code pointing to the next marker
+The first version: choose a room, scan a QR code, see an arrow on the code pointing to the next marker
 and the shortest path on a map; walk to the next marker and scan again. Its own "future directions" were
 augmented reality, better design and scalability.
 

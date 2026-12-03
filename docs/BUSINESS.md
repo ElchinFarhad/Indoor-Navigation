@@ -155,5 +155,4 @@ successful pilot:
 
 ---
 
-*Locoo started as a thesis project at Politecnico di Torino ("Indoor Navigation Based on a
-Plain Browser"). Live demo: https://locoo.it*
+*Live demo: https://locoo.it*

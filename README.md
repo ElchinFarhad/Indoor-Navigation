@@ -129,7 +129,7 @@ cargo test
 Browsers only give a page the camera and the motion sensors on a **secure origin**. `localhost` counts,
 a LAN address over plain `http` does not. Two easy options:
 
-- a tunnel (the thesis used ngrok): `ngrok http 3000`, open the `https://…` address on the phone;
+- a tunnel, for example ngrok: `ngrok http 3000`, open the `https://…` address on the phone;
 - serve the production build from any https host (see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
 
 On iPhone the first tap on *Start camera navigation* asks for motion-sensor access as well as the camera.
@@ -160,7 +160,7 @@ site is not served from the root), upload `react-client/build`, and make unknown
 ## The building
 
 Everything about the building lives in `react-client/venues-src/demo/engineering-building/map.json`,
-the JSON "database" of the thesis, extended. Venues are data that the app loads at start-up, organised
+the JSON "database" of the first version, extended. Venues are data that the app loads at start-up, organised
 as retailer / store / version: see [docs/VENUE-DATA.md](docs/VENUE-DATA.md). The map holds two things:
 
 - the **graph**: nodes (QR markers at doors and junctions) with weighted links between them, as before;
