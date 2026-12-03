@@ -21,7 +21,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const OUT = path.resolve(__dirname, 'data/carrefour-montesson');
-const UA = 'indoor-navigation-demo/1.0 (open-source thesis project; build script)';
+const UA = 'indoor-navigation-demo/1.0 (open-source project; build script)';
 
 /** Bounding box of the shopping centre: west, south, east, north. */
 const BBOX = [2.1436, 48.9268, 2.1471, 48.9291];

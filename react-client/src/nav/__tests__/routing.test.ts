@@ -1,10 +1,10 @@
 import { building as shipped, shortestPathF } from '../../db/dijkstra';
 import { Building, parseMarkerId, RawGraph } from '../building';
-import thesis from './fixtures/thesis-building.json';
+import firstVersion from './fixtures/first-building.json';
 
-// The small building of the original thesis demo: a compact, well-understood
+// The small building of the original demo: a compact, well-understood
 // graph to test the algorithms on, independent of whatever building ships.
-const building = new Building(thesis as RawGraph);
+const building = new Building(firstVersion as RawGraph);
 import { findRoute, shortestPath, walkingDistance, pointAlongRoute } from '../routing';
 import { buildManeuvers, classifyTurn, guidanceAt } from '../instructions';
 import { DEG } from '../geometry';
@@ -70,7 +70,7 @@ describe('building model', () => {
 });
 
 describe('routing', () => {
-  it('finds the route of the thesis demonstration (C to D)', () => {
+  it('finds the route of the original demonstration (C to D)', () => {
     expect(shortestPath(building, id('C'), id('D'))!.nodeIds).toEqual([2, 1, 0, 3]);
   });
 
@@ -229,7 +229,7 @@ describe('instructions', () => {
     expect(classifyTurn(175 * DEG)).toBe('uturn');
   });
 
-  it('describes the thesis route C -> B -> A -> D', () => {
+  it('describes the original route C -> B -> A -> D', () => {
     // C is above B; walking down to B then right towards A is a left turn.
     const route = findRoute(building, { nodeId: id('C') }, id('D'))!;
     const m = buildManeuvers(building, route);

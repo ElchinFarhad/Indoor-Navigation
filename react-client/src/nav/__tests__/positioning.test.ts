@@ -1,5 +1,5 @@
 import { Building, RawGraph } from '../building';
-import thesis from './fixtures/thesis-building.json';
+import firstVersion from './fixtures/first-building.json';
 import { angleDiff, DEG, direction, distance, mat3Multiply, wrapAngle } from '../geometry';
 import { NavEvent, NavigationSession } from '../navigator';
 import { cameraToSensorWorld, headingOf, pitchOf, yawMatrix } from '../orientation';
@@ -8,8 +8,8 @@ import { StepDetector } from '../stepDetector';
 import { PositionTracker } from '../tracker';
 import { FieldLog } from '../fieldTest';
 
-// The compact building of the thesis demo (see routing.test.ts).
-const building = new Building(thesis as RawGraph);
+// The compact building of the original demo (see routing.test.ts).
+const building = new Building(firstVersion as RawGraph);
 
 const id = (name: string, floor = 0) => building.nodes.find((n) => n.name === name && n.floor === floor)!.id;
 const node = (name: string, floor = 0) => building.node(id(name, floor))!;
@@ -230,7 +230,7 @@ function errorMeters(session: NavigationSession, truth: { x: number; y: number }
 }
 
 describe('tracking between markers', () => {
-  it('follows the thesis route C -> B -> A -> D from a single scan', () => {
+  it('follows the original route C -> B -> A -> D from a single scan', () => {
     const bias = 0.9;
     const session = new NavigationSession(building, id('D'), { now: () => 0 });
     const events: NavEvent[] = [];
