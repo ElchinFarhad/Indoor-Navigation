@@ -35,7 +35,7 @@ const Landing = () => {
   const other = LANGS.find((l) => l.id !== lang)!;
   const shot = `${BASE_PATH}/landing/nav-${lang === 'it' ? 'it' : 'en'}.webp`;
   // A venue is chosen when the app starts, so these are full page loads.
-  const venueLink = (id: string) => `${BASE_PATH}/?venue=${encodeURIComponent(id)}`;
+  const venueLink = (id: string) => `${BASE_PATH}/app?venue=${encodeURIComponent(id)}`;
 
   return (
     <div className="lc">
@@ -54,7 +54,7 @@ const Landing = () => {
             <button type="button" className="lc-lang" lang={other.id} aria-label={other.name} onClick={() => selectLang(other.id)}>
               {other.id.toUpperCase()}
             </button>
-            <Link to="/" className="lc-btn lc-btn--small">
+            <Link to="/app" className="lc-btn lc-btn--small">
               {t('Start now')} <span aria-hidden="true">→</span>
             </Link>
           </div>
@@ -71,7 +71,7 @@ const Landing = () => {
               </h1>
               <p className="lc-hero__lead">{t('Indoor navigation made simple: scan one QR code and your phone guides you to the room, the shelf or the product.')}</p>
               <div className="lc-hero__ctas">
-                <Link to="/" className="lc-btn">
+                <Link to="/app" className="lc-btn">
                   {t('Start navigating')} <span aria-hidden="true">→</span>
                 </Link>
                 <a href="#stores" className="lc-btn lc-btn--ghost">
@@ -237,9 +237,9 @@ const Landing = () => {
       <footer className="lc-footer">
         <div className="lc-wrap lc-footer__row">
           <Logo size={28} light />
-          <p>{t('Started as a master’s thesis at Politecnico di Torino.')}</p>
+          <p>{t('Indoor navigation in the browser.')}</p>
           <nav aria-label={t('More')}>
-            <Link to="/">{t('Open the app')}</Link>
+            <Link to="/app">{t('Open the app')}</Link>
             <Link to="/about">{t('How it works')}</Link>
             <Link to="/privacy">{t('Privacy')}</Link>
           </nav>

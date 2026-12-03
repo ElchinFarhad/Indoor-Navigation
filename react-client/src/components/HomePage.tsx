@@ -53,7 +53,7 @@ const HomePage = () => {
   }, [query, category, at]);
 
   function handleClick(room: NavNode) {
-    navigate(`qrScanner/${room.id}${at ? `?from=${at.id}` : ''}`);
+    navigate(`/qrScanner/${room.id}${at ? `?from=${at.id}` : ''}`);
   }
 
   const selectOnMap = (node: NavNode) => {
@@ -190,7 +190,7 @@ const HomePage = () => {
         {rooms.length === 0 && <p className="empty">{t('Nothing matches “{query}”.', { query })}</p>}
 
         <p className="footnote">
-          {store ? building.name : 'Politecnico di Torino'} · <Link to="/about">{t('How it works')}</Link> · <Link to="/privacy">{t('Privacy')}</Link>
+          {building.name} · <Link to="/about">{t('How it works')}</Link> · <Link to="/privacy">{t('Privacy')}</Link>
         </p>
       </main>
     </div>

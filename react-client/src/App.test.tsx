@@ -2,7 +2,21 @@ import React from 'react';
 import { fireEvent, render } from '@testing-library/react';
 import App from './App';
 
-afterEach(() => window.history.pushState({}, '', '/'));
+beforeEach(() => window.history.pushState({}, '', '/app'));
+afterEach(() => window.history.pushState({}, '', '/app'));
+
+test('the bare address opens the welcome page, not the map', () => {
+  window.history.pushState({}, '', '/');
+  render(<App />);
+  expect(window.location.pathname).toBe('/welcome');
+});
+
+test('a scanned marker link on the bare address still opens the app', () => {
+  window.history.pushState({}, '', '/?at=1');
+  const { container } = render(<App />);
+  expect(window.location.pathname).toBe('/');
+  expect(container.querySelector('.hero__lead--here')).not.toBeNull();
+});
 
 test('lists the rooms of the building as destinations', () => {
   const { getByText, getByLabelText, queryByLabelText } = render(<App />);
@@ -66,7 +80,7 @@ test('the Locoo product page leads into the app, and the app leads back to it', 
   // every demo venue is offered, as a full page load that picks that venue
   expect(container.querySelectorAll('.lc-try__card').length).toBe(3);
   fireEvent.click(getAllByText('Start navigating')[0]);
-  expect(window.location.pathname).toBe('/');
+  expect(window.location.pathname).toBe('/app');
   expect(getByText(/choose your destination/i)).toBeInTheDocument();
   // the Locoo logo in the top bar goes back to the product page
   fireEvent.click(container.querySelector('.app-navbar__brand')!);

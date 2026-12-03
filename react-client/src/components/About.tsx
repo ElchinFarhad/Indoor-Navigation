@@ -17,7 +17,7 @@ const About = () => (
         <li>
           <b>1</b>
           <span>
-            <Link to="/">{t('Choose a destination')}</Link>
+            <Link to="/app">{t('Choose a destination')}</Link>
             {t(': search, pick a category, or tap a place on the floor plan.')}
           </span>
         </li>
@@ -69,7 +69,7 @@ const About = () => (
       </p>
       {building.address && <p>{building.address}</p>}
       {building.attribution && <p className="footnote">{building.attribution}</p>}
-      <p className="footnote">{t("Started as a master's thesis at Politecnico di Torino. Built with Rust, WebAssembly and React.")}</p>
+      <p className="footnote">{t('Built with Rust, WebAssembly and React.')}</p>
     </main>
   </div>
 );

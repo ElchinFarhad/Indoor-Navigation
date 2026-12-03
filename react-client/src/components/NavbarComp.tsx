@@ -14,7 +14,7 @@ const NavbarComp = () => {
           <Logo size={30} />
         </Navbar.Brand>
         <Nav className="ms-auto">
-          <NavLink to="/" end className={({ isActive }) => `app-navbar__link app-navbar__link--home${isActive ? ' is-active' : ''}`}>
+          <NavLink to="/app" end className={({ isActive }) => `app-navbar__link app-navbar__link--home${isActive ? ' is-active' : ''}`}>
             {t('Home')}
           </NavLink>
           <NavLink to="/about" className={({ isActive }) => `app-navbar__link${isActive ? ' is-active' : ''}`}>

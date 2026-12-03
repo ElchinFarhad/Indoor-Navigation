@@ -483,7 +483,7 @@ const QrScanner = () => {
         <div className="sheet sheet--center">
           <h2>{t('Destination not found')}</h2>
           <p>{t('This link does not point to a place in {venue}.', { venue: building.name })}</p>
-          <Link className="btn-nav btn-nav--primary" to="/">
+          <Link className="btn-nav btn-nav--primary" to="/app">
             {t('Choose a destination')}
           </Link>
         </div>
@@ -703,7 +703,7 @@ const QrScanner = () => {
       {/* ------------------------------------------------ instruction banner */}
       {phase === 'running' && (
         <header className={`nav-banner${arrived ? ' nav-banner--arrived' : ''}${snapshot.wrongWay && !scanning ? ' nav-banner--warn' : ''}`}>
-          <button type="button" className="nav-banner__back" aria-label={t('End navigation')} onClick={() => (arrived || locating ? navigate('/') : setPanel('leave'))}>
+          <button type="button" className="nav-banner__back" aria-label={t('End navigation')} onClick={() => (arrived || locating ? navigate('/app') : setPanel('leave'))}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
               <path d="M15 5l-7 7 7 7" />
             </svg>
@@ -887,7 +887,7 @@ const QrScanner = () => {
               <button type="button" className="btn-nav btn-nav--soft" onClick={() => setPanel(null)}>
                 {t('Keep going')}
               </button>
-              <button type="button" className="btn-nav btn-nav--danger" onClick={() => navigate('/')}>
+              <button type="button" className="btn-nav btn-nav--danger" onClick={() => navigate('/app')}>
                 {t('End')}
               </button>
             </div>
@@ -977,7 +977,7 @@ const QrScanner = () => {
                 <p className="sheet__skipped">{t('Skipped')}: {trip!.skipped.map((id) => (building.product(id) || { name: id }).name).join(', ')}</p>
               )}
               {tripDone ? (
-                <Link className="btn-nav btn-nav--primary" to="/?done=1">
+                <Link className="btn-nav btn-nav--primary" to="/app?done=1">
                   {t('Finish')}
                 </Link>
               ) : (
@@ -1000,7 +1000,7 @@ const QrScanner = () => {
                 {snapshot.destinationSide === 'left' && ` · ${t('on your left')}`}
                 {snapshot.destinationSide === 'right' && ` · ${t('on your right')}`}
               </p>
-              <Link className="btn-nav btn-nav--primary" to="/">
+              <Link className="btn-nav btn-nav--primary" to="/app">
                 {t('Done')}
               </Link>
             </>
@@ -1011,7 +1011,7 @@ const QrScanner = () => {
       {/* ------------------------------------------------------------- intro */}
       {phase === 'intro' && (
         <div className="sheet sheet--intro">
-          <Link className="sheet__close" to="/" aria-label={t('Back to destinations')}>
+          <Link className="sheet__close" to="/app" aria-label={t('Back to destinations')}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
               <path d="M15 5l-7 7 7 7" />
             </svg>
