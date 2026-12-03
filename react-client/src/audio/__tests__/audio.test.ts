@@ -1,7 +1,7 @@
 import { Cue } from '../../nav/announcer';
 import { AudioGuide } from '../guide';
 import { effectDuration, effectLead } from '../sounds';
-import { scoreVoice } from '../voice';
+import { scoreVoice, VoiceEngine } from '../voice';
 
 describe('voice ranking', () => {
   const rank = (names: Array<{ name: string; lang?: string; default?: boolean; localService?: boolean }>) =>
@@ -17,7 +17,17 @@ describe('voice ranking', () => {
       { name: 'Google US English', localService: false },
     ]);
     expect(order[0]).toMatch(/Aria Online \(Natural\)/);
-    expect(order[1]).toBe('Google US English');
+    // Chrome's online "Google" voices come after the computer's own voices: they often stay silent on a Mac.
+    expect(order[2]).toBe('Google US English');
+  });
+
+  it("on Chrome for Mac, prefers the Mac's own voices over the online Google ones", () => {
+    const order = rank([
+      { name: 'Google US English', localService: false },
+      { name: 'Samantha', default: true },
+      { name: 'Fred' },
+    ]);
+    expect(order[0]).toBe('Samantha');
   });
 
   it('avoids the novelty and first-generation voices of Apple devices', () => {
@@ -162,5 +172,81 @@ describe('audio queue', () => {
     await pass(1000);
     expect(guide.played.length).toBe(1);
     expect(window.localStorage.getItem('indoor-nav.audio')).toBe('off');
+  });
+});
+
+describe('voice engine: a voice that stays silent', () => {
+  /** A speech synthesiser like Chrome's on a Mac: the online Google voice never starts. */
+  function install(silent: string[]) {
+    const spoken: { text: string; voice: string | null }[] = [];
+    const voices = [
+      { name: 'Google US English', lang: 'en-US', voiceURI: 'google', localService: false },
+      { name: 'Samantha', lang: 'en-US', voiceURI: 'samantha', localService: true, default: true },
+      { name: 'Daniel', lang: 'en-GB', voiceURI: 'daniel', localService: true },
+    ];
+    (window as any).SpeechSynthesisUtterance = function (this: any, text: string) {
+      this.text = text;
+    };
+    const synth = {
+      paused: false,
+      getVoices: () => voices,
+      speak(u: any) {
+        const name = u.voice ? u.voice.voiceURI : null;
+        if (name && silent.includes(name)) return; // no events at all
+        spoken.push({ text: u.text, voice: name });
+        setTimeout(() => u.onstart && u.onstart(), 10);
+        setTimeout(() => u.onend && u.onend(), 300);
+      },
+      cancel() {},
+      resume() {},
+    };
+    Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: synth });
+    return spoken;
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    window.localStorage.removeItem('indoor-nav.voice');
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it("uses the Mac's own voice by default", async () => {
+    const spoken = install(['google']);
+    const engine = new VoiceEngine();
+    const done = engine.speak('Turn left');
+    await vi.advanceTimersByTimeAsync(400);
+    await done;
+    expect(spoken).toEqual([{ text: 'Turn left', voice: 'samantha' }]);
+  });
+
+  it('says the sentence again with another voice when the chosen one stays silent, and then avoids it', async () => {
+    const spoken = install(['google']);
+    const engine = new VoiceEngine();
+    engine.select('google'); // chosen by the user in the voice list
+    const first = engine.speak('Turn left');
+    await vi.advanceTimersByTimeAsync(3000);
+    await first;
+    expect(spoken).toEqual([{ text: 'Turn left', voice: 'samantha' }]);
+
+    // The next sentence goes straight to the working voice, without waiting.
+    const second = engine.speak('Turn right');
+    await vi.advanceTimersByTimeAsync(400);
+    await second;
+    expect(spoken[1]).toEqual({ text: 'Turn right', voice: 'samantha' });
+  });
+
+  it('falls back to the default voice of the language when no listed voice works', async () => {
+    const spoken = install(['google', 'samantha', 'daniel']);
+    const engine = new VoiceEngine();
+    // Samantha stays silent, the retry with Daniel too: this sentence is lost.
+    const first = engine.speak('Arriving');
+    await vi.advanceTimersByTimeAsync(5500);
+    await first;
+    expect(spoken).toEqual([]);
+    // Then the online voice fails as well, and the retry leaves the choice to the browser.
+    const second = engine.speak('Here');
+    await vi.advanceTimersByTimeAsync(3000);
+    await second;
+    expect(spoken).toEqual([{ text: 'Here', voice: null }]);
   });
 });

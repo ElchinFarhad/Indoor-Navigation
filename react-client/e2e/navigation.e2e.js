@@ -115,6 +115,7 @@ function installFakes() {
       if (this.active) window.__speech.overlaps++;
       this.active = u;
       window.__speech.said.push({ text: u.text, voice: u.voice ? u.voice.name : null, lang: u.lang });
+      if (u.onstart) u.onstart();
       u.timer = setTimeout(() => {
         if (this.active === u) this.active = null;
         if (u.onend) u.onend();
