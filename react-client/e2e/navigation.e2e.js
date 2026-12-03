@@ -115,6 +115,7 @@ function installFakes() {
       if (this.active) window.__speech.overlaps++;
       this.active = u;
       window.__speech.said.push({ text: u.text, voice: u.voice ? u.voice.name : null, lang: u.lang });
+      if (u.onstart) u.onstart();
       u.timer = setTimeout(() => {
         if (this.active === u) this.active = null;
         if (u.onend) u.onend();
@@ -376,7 +377,7 @@ async function run() {
     /* ------------------------------------------------------------------ */
     console.log('0. Choosing a destination on the floor plan');
     {
-      const page = await open('/');
+      const page = await open('/app');
       await page.waitForSelector('.map-view__room');
       await shot(page, 'home');
       await page.click('[data-room="0.40"]');
@@ -760,7 +761,7 @@ async function run() {
       // Product photos come from Open Food Facts: answered locally so the test needs no network.
       const pixel = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
       // A first visit, without choosing: the default venue is the Carrefour one.
-      const page = await open('/', {
+      const page = await open('/app', {
         freshVenue: true,
         before: (p) => p.route('**/*openfoodfacts.org/**', (route) => route.fulfill({ status: 200, contentType: 'image/png', body: pixel })),
       });

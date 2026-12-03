@@ -48,7 +48,10 @@ export function scoreVoice(voice: VoiceLike, language = 'en-US'): number {
   if (GOOD_GOOGLE.test(voice.name)) score += 32;
   if (GOOD_NAMES.test(voice.name)) score += 20;
   if (ROBOTIC.test(voice.name)) score -= 70;
-  if (voice.localService === false) score += 4; // network voices tend to be the newer ones
+  // Online voices (Chrome's "Google ..." voices on a computer) send the text to
+  // the browser's maker and, on Chrome for Mac, often stay silent. Voices
+  // stored on the device come first; an online one is only a last resort.
+  if (voice.localService === false) score -= 30;
   if (voice.default) score += 3;
   return score;
 }
@@ -63,6 +66,15 @@ function stored(): string | null {
   }
 }
 
+/** Time an utterance gets to start before the voice is taken to be broken, ms. */
+const START_TIMEOUT = 2500;
+
+/** iPhone and iPad (every browser there is Safari underneath), including iPads that present themselves as Macs. */
+function isIos(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && (navigator as any).maxTouchPoints > 1);
+}
+
 export class VoiceEngine {
   /** Speaking rate; slightly under 1 is easier to follow while walking. */
   rate = 0.97;
@@ -70,6 +82,8 @@ export class VoiceEngine {
   private current: SpeechSynthesisUtterance | null = null;
   private chosen: string | null = stored();
   private finish: (() => void) | null = null;
+  /** Voices that failed to speak in this session: skipped from then on. */
+  private broken = new Set<string>();
 
   constructor() {
     this.synth = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null;
@@ -111,9 +125,9 @@ export class VoiceEngine {
       .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
   }
 
-  /** The voice in use: the user's choice if it still exists, otherwise the best one. */
+  /** The voice in use: the user's choice if it still exists and works, otherwise the best one that works. */
   selected(): VoiceInfo | null {
-    const list = this.voices();
+    const list = this.voices().filter((v) => !this.broken.has(v.uri));
     return list.find((v) => v.uri === this.chosen) || list[0] || null;
   }
 
@@ -127,9 +141,13 @@ export class VoiceEngine {
     }
   }
 
-  /** iOS only speaks after a first utterance made inside a tap handler. */
+  /**
+   * iOS only speaks after a first utterance made inside a tap handler. Other
+   * browsers only need the tap itself, and a silent utterance can jam Chrome's
+   * speech queue on a Mac, so it is only made on iOS.
+   */
   unlock() {
-    if (!this.supported || !this.synth) return;
+    if (!this.supported || !this.synth || !isIos()) return;
     try {
       const silent = new SpeechSynthesisUtterance(' ');
       silent.volume = 0;
@@ -141,11 +159,21 @@ export class VoiceEngine {
 
   /** Speaks a sentence. Resolves when it has been said (or cut off, or could not be said). */
   speak(text: string): Promise<void> {
+    return this.attempt(text, true);
+  }
+
+  /**
+   * One try at saying `text`. A voice that reports an error or does not start
+   * within a few seconds is marked broken, and the sentence is said again
+   * once with the next best voice (or the browser's default for the language).
+   */
+  private attempt(text: string, retry: boolean): Promise<void> {
     return new Promise((resolve) => {
       if (!this.supported || !this.synth) {
         resolve();
         return;
       }
+      const synth = this.synth;
       const utterance = new SpeechSynthesisUtterance(text);
       const choice = this.selected();
       const voice = choice ? this.rawVoices().find((v) => v.voiceURI === choice.uri) : undefined;
@@ -160,26 +188,57 @@ export class VoiceEngine {
       utterance.volume = 1;
 
       let done = false;
+      let started = false;
       // Some browsers occasionally never report the end of an utterance.
-      const watchdog = window.setTimeout(() => end(), 2500 + text.length * 110);
-      const end = () => {
-        if (done) return;
+      const watchdog = window.setTimeout(() => end(), START_TIMEOUT + 2500 + text.length * 110);
+      const startCheck = window.setTimeout(() => {
+        if (!started && !done) fail();
+      }, START_TIMEOUT);
+      const cleanup = () => {
         done = true;
         window.clearTimeout(watchdog);
+        window.clearTimeout(startCheck);
         if (this.current === utterance) {
           this.current = null;
           this.finish = null;
         }
+      };
+      const end = () => {
+        if (done) return;
+        cleanup();
         resolve();
       };
+      // The voice did not speak: remember that and try once more with another one.
+      const fail = () => {
+        if (done) return;
+        cleanup();
+        if (choice) this.broken.add(choice.uri);
+        try {
+          synth.cancel();
+        } catch (e) {
+          /* ignore */
+        }
+        if (retry) this.attempt(text, false).then(resolve);
+        else resolve();
+      };
+      utterance.onstart = () => {
+        started = true;
+      };
       utterance.onend = end;
-      utterance.onerror = end;
+      utterance.onerror = (e: any) => {
+        // Being cut off on purpose is not a failure of the voice.
+        if (e && (e.error === 'interrupted' || e.error === 'canceled')) end();
+        else if (!started) fail();
+        else end();
+      };
       this.current = utterance; // also keeps it from being garbage collected mid-sentence
       this.finish = end;
       try {
-        this.synth.speak(utterance);
+        // Chrome can be left paused (e.g. after the tab was in the background).
+        if (synth.paused) synth.resume();
+        synth.speak(utterance);
       } catch (e) {
-        end();
+        fail();
       }
     });
   }

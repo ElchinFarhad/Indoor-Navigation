@@ -326,7 +326,7 @@ const it: { [text: string]: string } = {
   '{n} destinations': '{n} destinazioni',
   '{n} QR marker': '{n} marker QR',
   '{n} QR markers': '{n} marker QR',
-  "Started as a master's thesis at Politecnico di Torino. Built with Rust, WebAssembly and React.": 'Nato come tesi di laurea magistrale al Politecnico di Torino. Realizzato con Rust, WebAssembly e React.',
+  'Built with Rust, WebAssembly and React.': 'Realizzato con Rust, WebAssembly e React.',
 
   /* -------------------------------------------------------------- privacy */
   'This app finds your way inside a building without learning who you are. It has no account, no advertising and no tracking, and your position never leaves your phone.':
@@ -418,7 +418,7 @@ const it: { [text: string]: string } = {
   'Open a demo place': 'Apri un luogo dimostrativo',
   'Each demo has a simulated walk, so you can see the guidance without being there.': 'Ogni demo ha un percorso simulato, così puoi vedere la guida senza essere sul posto.',
   Open: 'Apri',
-  'Started as a master’s thesis at Politecnico di Torino.': 'Nato come tesi di laurea magistrale al Politecnico di Torino.',
+  'Indoor navigation in the browser.': 'Navigazione indoor nel browser.',
   More: 'Altro',
   'Open the app': 'Apri l’app',
   // Field test (?fieldtest=1)

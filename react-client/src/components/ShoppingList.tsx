@@ -132,7 +132,7 @@ const ShoppingList = ({ query, startId, finished }: Props) => {
             <strong>{plural(ids.length, '{n} item', '{n} items')}</strong>
             <span>{plural(trip.stops.length - 1, '{n} stop · about {d} m', '{n} stops · about {d} m', { d: Math.round(trip.length / 5) * 5 })}</span>
           </div>
-          <button type="button" className="btn-nav btn-nav--primary shopping__go" onClick={() => navigate(`shop?items=${ids.join(',')}${startId !== null ? `&from=${startId}` : ''}`)}>
+          <button type="button" className="btn-nav btn-nav--primary shopping__go" onClick={() => navigate(`/shop?items=${ids.join(',')}${startId !== null ? `&from=${startId}` : ''}`)}>
             {t('Start shopping')}
           </button>
         </div>
