@@ -11,8 +11,12 @@
  *                   camera app this lands on the destination list with the
  *                   start position already known.
  *
+ * Both carry the venue (`venue=<store.json id>`), so that a marker scanned with
+ * the phone's camera app opens the right store, not the default one.
+ *
  * The in-app scanner only reads the id, so the host in the payload matters
- * only for people who scan a marker outside the app.
+ * only for people who scan a marker outside the app. For the public site:
+ * --base https://locoo.it --format at
  *
  * Each sheet shows which edge has to point to the top of the map: all floor
  * markers must be laid down with the same orientation, because the app derives
@@ -30,11 +34,14 @@ function option(name, fallback) {
 const base = option('base', 'http://localhost:3000').replace(/\/$/, '');
 const format = option('format', 'scanner');
 const outDir = path.resolve(__dirname, option('out', '../../QRCodeImages'));
-const graph = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../venues-src', option('venue', 'demo/engineering-building'), 'map.json'), 'utf8'));
+const venueDir = path.resolve(__dirname, '../venues-src', option('venue', 'demo/engineering-building'));
+const graph = JSON.parse(fs.readFileSync(path.join(venueDir, 'map.json'), 'utf8'));
+const venueId = JSON.parse(fs.readFileSync(path.join(venueDir, 'store.json'), 'utf8')).id;
 const floors = (graph.meta && graph.meta.floors) || [];
 
 function payload(id) {
-  return format === 'at' ? `${base}/?at=${id}` : `${base}/qrScanner/${id}`;
+  const venue = encodeURIComponent(venueId);
+  return format === 'at' ? `${base}/?venue=${venue}&at=${id}` : `${base}/qrScanner/${id}?venue=${venue}`;
 }
 
 function markerSvg(node) {

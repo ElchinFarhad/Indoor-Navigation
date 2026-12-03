@@ -164,4 +164,4 @@ dopo una prova riuscita:
 ---
 
 *Locoo nasce come tesi al Politecnico di Torino ("Indoor Navigation Based on a Plain
-Browser"). Demo: https://elchinfarhad.github.io/Indoor-Navigation/*
+Browser"). Demo: https://locoo.it*

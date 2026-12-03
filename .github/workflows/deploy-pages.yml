@@ -4,8 +4,10 @@
 # -> Source: "GitHub Actions". After that every push to the default branch
 # deploys, and the workflow can also be started by hand from the Actions tab.
 #
-# The site is served from https://<user>.github.io/<repository>/, so the app is
-# built for that sub-path; 404.html is a copy of index.html so that deep links
+# The site is served from its own domain, https://locoo.it/ (set under
+# Settings -> Pages -> Custom domain), so the app is built for the root path.
+# Without a custom domain GitHub serves it from https://<user>.github.io/<repository>/:
+# then set PUBLIC_URL below to /${{ github.event.repository.name }} again. 404.html is a copy of index.html so that deep links
 # such as /qrScanner/3 open the single-page app.
 name: Deploy to GitHub Pages
 
@@ -43,7 +45,7 @@ jobs:
         working-directory: react-client
         run: npm run build
         env:
-          PUBLIC_URL: /${{ github.event.repository.name }}
+          PUBLIC_URL: ''
       - name: Single-page-app fallback
         run: cp react-client/build/index.html react-client/build/404.html
       - uses: actions/configure-pages@v5

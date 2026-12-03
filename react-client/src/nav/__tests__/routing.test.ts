@@ -62,6 +62,8 @@ describe('building model', () => {
     expect(parseMarkerId('http://localhost:3000/qrScanner/3')).toBe(3);
     expect(parseMarkerId('https://nav.example.org/app/qrScanner/12?x=1')).toBe(12);
     expect(parseMarkerId('https://nav.example.org/?at=7')).toBe(7);
+    expect(parseMarkerId('https://locoo.it/?venue=engineering&at=21')).toBe(21);
+    expect(parseMarkerId('https://locoo.it/qrScanner/5?venue=engineering')).toBe(5);
     expect(parseMarkerId('http://localhost:3000/')).toBeNull();
     expect(parseMarkerId('hello')).toBeNull();
   });

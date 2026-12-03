@@ -8,7 +8,7 @@ turns each walk into numbers, so that tuning is based on measurements.
 
 Open the app with `?fieldtest=1`, for example
 
-    https://elchinfarhad.github.io/Indoor-Navigation/?fieldtest=1
+    https://locoo.it/?fieldtest=1
 
 The setting is remembered on the phone; `?fieldtest=0` turns it off. During
 navigation a dark **Test · n** button appears bottom left (`n` = measurements so far).
