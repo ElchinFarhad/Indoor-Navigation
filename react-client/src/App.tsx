@@ -7,6 +7,7 @@ import About from './components/About';
 import Landing from './components/Landing';
 import Privacy from './components/Privacy';
 import QrScanner from './components/QrScanner';
+import Offers from './components/Offers';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 
 /** Query parameters that belong to the app: printed QR markers and shared links open it directly. */
@@ -32,6 +33,7 @@ class App extends Component {
           <Route path="/app" element={<HomePage />} />
           <Route path="/qrScanner/:id" element={<QrScanner />} />
           <Route path="/shop" element={<QrScanner />} />
+          <Route path="/offers" element={<Offers />} />
           <Route path="/welcome" element={<Landing />} />
           <Route path="/about" element={<About />} />
           <Route path="/privacy" element={<Privacy />} />

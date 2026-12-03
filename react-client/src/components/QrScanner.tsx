@@ -1022,7 +1022,7 @@ const QrScanner = () => {
             </span>
             <div>
               <p className="sheet__eyebrow">{shopping ? t('Shopping trip') : t('Navigate to')}</p>
-              <h2>{shopping ? t('{items} items · {stops} stops', { items: trip!.pending.length, stops: trip!.stops.length }) : destName}</h2>
+              <h2>{shopping ? t(trip!.pending.length === 1 ? '{items} item · {stops} stops' : '{items} items · {stops} stops', { items: trip!.pending.length, stops: trip!.stops.length }) : destName}</h2>
               <p className="sheet__sub">
                 {shopping ? t('About {d} m by the shortest way, ending at the checkout', { d: Math.round(trip!.length / 5) * 5 }) : `${destFloor ? destFloor.name : ''} · ${building.name}`}
                 {startId !== null && ` · ${t('from {place}', { place: building.displayName(building.node(startId)!) })}`}

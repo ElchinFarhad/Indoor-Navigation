@@ -13,7 +13,7 @@
   "name": "Hypermarché Montesson"
  },
  "type": "store",
- "version": "2026-11-16",
+ "version": "2026-12-03",
  "address": "280 Avenue Gabriel Péri, Montesson, France",
  "attribution": "© OpenStreetMap contributors · Products: Open Food Facts · Aisle layout is illustrative",
  "attribution_it": "© OpenStreetMap contributors · Prodotti: Open Food Facts · La disposizione delle corsie è illustrativa",
@@ -32,5 +32,7 @@
   "3274080005003",
   "3523230028431",
   "3661344221772"
- ]
+ ],
+ "offersNote": "Sample offers and prices for the demo.",
+ "offersNote_it": "Offerte e prezzi di esempio per la demo."
 }

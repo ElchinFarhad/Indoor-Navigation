@@ -12,6 +12,7 @@
  *                     the walkable graph, the QR markers. Changes rarely.
  *     locations.csv   what stands at each location code (a category) - stores only
  *     products.csv    which product is at which location code       - stores only
+ *     offers.csv      products on offer: id, price, was, until      - optional
  *
  * A location code names a physical place ("A03-02": aisle 3, bay 2) and never
  * says what is there. Moving a category or a product is therefore one changed
@@ -166,6 +167,35 @@ function compileStore(dir) {
       }
     }
   }
+  if (has('offers.csv')) {
+    catalog.offers = [];
+    const located = new Set(catalog.products.map((p) => p.id));
+    const money = (v) => /^\d+(\.\d{1,2})?$/.test(v || '');
+    for (const r of parseCsv(read('offers.csv'))) {
+      const at = `offers.csv line ${r._line}`;
+      if (!money(r.price) || (r.was && !money(r.was))) {
+        errors.push(`${at}: "price" (and "was", if given) must be amounts like 1.99`);
+        continue;
+      }
+      if (r.was && Number(r.was) <= Number(r.price)) {
+        errors.push(`${at}: "was" must be higher than "price"`);
+        continue;
+      }
+      if (r.until && !/^\d{4}-\d{2}-\d{2}$/.test(r.until)) {
+        errors.push(`${at}: "until" must be a date like 2026-12-31`);
+        continue;
+      }
+      // An offer for a product that cannot be navigated to is left out, like the product itself.
+      if (!located.has(r.id)) {
+        warnings.push(`${at}: product ${r.id} is not in the catalog, offer left out`);
+        continue;
+      }
+      const offer = { id: r.id, price: Number(r.price) };
+      if (r.was) offer.was = Number(r.was);
+      if (r.until) offer.until = r.until;
+      catalog.offers.push(offer);
+    }
+  }
   for (const id of store.featured || []) if (!catalog.products.some((p) => p.id === id)) warnings.push(`featured product ${id} is not in products.csv`);
 
   if (errors.length > 0) {
@@ -184,8 +214,8 @@ function compileStore(dir) {
   for (const key of Object.keys(store)) if (/^name_[a-z]{2}$/.test(key)) entry[key] = store[key];
   // Store-level facts travel with the map file.
   map.meta = Object.assign({}, map.meta, { name: store.name, type: entry.type });
-  for (const key of ['address', 'attribution', 'featured', 'sources']) if (store[key]) map.meta[key] = store[key];
-  for (const key of Object.keys(store)) if (/^(name|attribution)_[a-z]{2}$/.test(key)) map.meta[key] = store[key];
+  for (const key of ['address', 'attribution', 'featured', 'sources', 'offersNote']) if (store[key]) map.meta[key] = store[key];
+  for (const key of Object.keys(store)) if (/^(name|attribution|offersNote)_[a-z]{2}$/.test(key)) map.meta[key] = store[key];
   return { entry, map, catalog, report: { warnings, unlocated, locations: catalog.locations.length, products: catalog.products.length } };
 }
 

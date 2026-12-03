@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { building } from '../db/dijkstra';
 import { currentVenue } from '../db/venues';
 import { plural, t } from '../i18n';
@@ -7,13 +7,22 @@ import { planTrip } from '../nav/shopping';
 
 const KEY = `indoor-nav.list.${currentVenue().id}`;
 
-function load(): string[] {
+/** The shopping list kept on the device, shared by the list and the offers page. */
+export function loadList(): string[] {
   try {
     const raw = window.localStorage.getItem(KEY);
     const ids = raw ? JSON.parse(raw) : [];
     return Array.isArray(ids) ? ids.filter((id) => !!building.product(id)) : [];
   } catch (e) {
     return [];
+  }
+}
+
+export function saveList(ids: string[]) {
+  try {
+    window.localStorage.setItem(KEY, JSON.stringify(ids));
+  } catch (e) {
+    /* private mode: the list lives for this visit only */
   }
 }
 
@@ -45,15 +54,9 @@ interface Props {
  */
 const ShoppingList = ({ query, startId, finished }: Props) => {
   const navigate = useNavigate();
-  const [ids, setIds] = useState<string[]>(() => (finished ? [] : load()));
+  const [ids, setIds] = useState<string[]>(() => (finished ? [] : loadList()));
 
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(KEY, JSON.stringify(ids));
-    } catch (e) {
-      /* private mode: the list lives for this visit only */
-    }
-  }, [ids]);
+  useEffect(() => saveList(ids), [ids]);
 
   const q = query.trim().toLowerCase();
   const matches = useMemo(() => {
@@ -81,6 +84,17 @@ const ShoppingList = ({ query, startId, finished }: Props) => {
           </button>
         )}
       </div>
+
+      {building.offers.length > 0 && (
+        <Link className="offers-link" to={`/offers${startId !== null ? `?at=${startId}` : ''}`}>
+          <span className="offers-link__tag" aria-hidden="true">%</span>
+          <span className="offers-link__text">
+            <strong>{t('Offers')}</strong>
+            <small>{plural(building.offers.length, '{n} product on offer', '{n} products on offer')}</small>
+          </span>
+          <span className="offers-link__go" aria-hidden="true">›</span>
+        </Link>
+      )}
 
       {ids.length === 0 ? (
         <p className="shopping__empty">{t('Add what you need. The app works out the shortest way round the shop and takes you from shelf to shelf.')}</p>
