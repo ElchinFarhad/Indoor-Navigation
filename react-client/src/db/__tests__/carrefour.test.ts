@@ -1,4 +1,4 @@
-import { venueGraph } from '../../test/venues';
+import { compiled, venueGraph } from '../../test/venues';
 import { Building } from '../../nav/building';
 import { walkingDistance } from '../../nav/routing';
 import { checkoutNode, entranceNode, planTrip, ShoppingTrip } from '../../nav/shopping';
@@ -83,6 +83,17 @@ describe('Carrefour Montesson (real outline, real products)', () => {
     }
     expect(building.products.filter((p) => p.brand).length).toBeGreaterThan(building.products.length * 0.8);
     expect(building.featured.length).toBeGreaterThan(4);
+  });
+
+  it('has sample offers on located products, each cheaper than before', () => {
+    // From the published catalog: the app hides offers past their last day, the data keeps them.
+    const offers: { id: string; price: number; was: number }[] = compiled.find((c) => c.entry.id === 'carrefour')!.catalog.offers;
+    expect(offers.length).toBeGreaterThanOrEqual(5);
+    for (const o of offers) {
+      expect(building.product(o.id)).toBeDefined();
+      expect(o.was).toBeGreaterThan(o.price);
+    }
+    expect(building.offersNote).toMatch(/sample/i);
   });
 
   it('plans a trip through a hypermarket-sized store and re-plans it on the way', () => {

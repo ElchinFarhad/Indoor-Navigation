@@ -13,6 +13,7 @@ react-client/venues-src/
       map.json        the place: floors, shelf bays with location codes, walkable graph, QR markers
       locations.csv   what stands at each location code          (stores only)
       products.csv    which product is at which location code    (stores only)
+      offers.csv      products on offer, with prices             (optional)
 ```
 
 Three stores ship as examples: `demo/engineering-building` (a building, no CSV files),
@@ -26,6 +27,25 @@ The two halves change at different speeds, which is why they are separate:
 | `map.json` | Fixtures are physically moved, a marker is added | Whoever surveys the store |
 | `locations.csv` | A category moves to other bays | Store or space planning |
 | `products.csv` | Assortment or planogram changes, typically weekly | An import from the retailer's systems |
+| `offers.csv` | The flyer changes, typically weekly | Marketing, or an import of the flyer |
+
+## Offers
+
+`offers.csv` lists the products on offer; the app shows them on the **Offers** page (linked from the
+shopping list), biggest discount first, with a button to add each to the list or go straight to it.
+
+```
+id,price,was,until
+3533636760002,0.99,1.29,2027-03-31
+```
+
+- `id`: a product id from `products.csv`. An offer for a product that cannot be navigated to is left
+  out with a warning.
+- `price`: the offer price in euro, like `1.99`. `was`: the earlier price (optional, must be higher).
+- `until`: the last day of the offer (optional). The app stops showing an offer after that day, so an
+  old file never advertises expired prices.
+- `offersNote` in `store.json` (with `offersNote_it`) is shown under the list, e.g. that the prices
+  are samples. The Carrefour Montesson demo has six sample offers.
 
 ## Location codes
 

@@ -32,9 +32,20 @@ export interface CatalogProduct {
   image?: string;
 }
 
+/** A product on offer. Prices are in the store's currency (euro). */
+export interface CatalogOffer {
+  id: string;
+  price: number;
+  /** Price before the discount. */
+  was?: number;
+  /** Last day of the offer, YYYY-MM-DD. */
+  until?: string;
+}
+
 export interface Catalog {
   locations: CatalogLocation[];
   products: CatalogProduct[];
+  offers?: CatalogOffer[];
 }
 
 export function assembleVenue(map: any, catalog: Catalog | null | undefined): RawGraph {
@@ -77,8 +88,9 @@ export function assembleVenue(map: any, catalog: Catalog | null | undefined): Ra
     .map((p) => ({ id: p.id, name: localized(p, 'name')!, section: sectionOf.get(p.location)!, brand: p.brand, quantity: p.quantity, image: p.image }));
 
   return {
-    meta: { ...meta, name: localized(meta, 'name'), attribution: localized(meta, 'attribution'), floors },
+    meta: { ...meta, name: localized(meta, 'name'), attribution: localized(meta, 'attribution'), offersNote: localized(meta, 'offersNote'), floors },
     nodes,
     products,
+    offers: (catalog && catalog.offers) || [],
   };
 }

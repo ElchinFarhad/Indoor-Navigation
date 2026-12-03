@@ -132,6 +132,27 @@ describe('changing data without touching the map', () => {
     expect(() => venues.compileStore(twice)).toThrow(/"A01-01" is listed twice/);
   });
 
+  it('publishes offers from offers.csv, biggest discount first, without expired or unknown ones', () => {
+    const dir = copyOfStore();
+    fs.writeFileSync(
+      path.join(dir, 'offers.csv'),
+      ['id,price,was,until', 'milk,0.99,1.29,2099-12-31', 'eggs,1.50,3.00,', 'bread,1.00,1.20,2000-01-01', 'nothing-like-this,1.00,2.00,'].join('\n')
+    );
+    const v = build(dir);
+    expect(v.report.warnings.some((w: string) => /nothing-like-this/.test(w))).toBe(true);
+    // eggs save 50 %, milk 23 %; the bread offer ended long ago.
+    expect(v.building.offers.map((o) => o.product.id)).toEqual(['eggs', 'milk']);
+    expect(v.building.offers[1]).toMatchObject({ price: 0.99, was: 1.29, until: '2099-12-31' });
+  });
+
+  it('refuses offers with a price that is not an amount, or not lower than before', () => {
+    const bad = copyOfStore();
+    fs.writeFileSync(path.join(bad, 'offers.csv'), 'id,price,was,until\nmilk,abc,,\n');
+    expect(() => venues.compileStore(bad)).toThrow(/must be amounts/);
+    fs.writeFileSync(path.join(bad, 'offers.csv'), 'id,price,was,until\nmilk,2.00,1.50,\n');
+    expect(() => venues.compileStore(bad)).toThrow(/must be higher than "price"/);
+  });
+
   it('keeps a bay with nothing assigned on the map, but not as a destination', () => {
     const dir = copyOfStore();
     const file = path.join(dir, 'locations.csv');

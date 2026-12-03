@@ -99,6 +99,7 @@ const it: { [text: string]: string } = {
   'In the basket': 'Nel carrello',
   'Directions to the next stop': 'Indicazioni per la prossima tappa',
   'Shopping trip': 'Giro della spesa',
+  '{items} item · {stops} stops': '{items} prodotto · {stops} tappe',
   '{items} items · {stops} stops': '{items} prodotti · {stops} tappe',
   'About {d} m by the shortest way, ending at the checkout': 'Circa {d} m per la via più breve, fino alla cassa',
   'Stop {n} of {total}': 'Tappa {n} di {total}',
@@ -444,6 +445,21 @@ const it: { [text: string]: string } = {
   'Only if the field-test mode for testers is turned on, a log of measured positions on the store map is also kept here, until it is cleared or deleted below.':
     'Solo se è attiva la modalità di test sul campo per i tester, qui viene conservato anche un registro delle posizioni misurate sulla mappa del negozio, finché non viene cancellato o eliminato qui sotto.',
   'Field test: your position is not changed': 'Test sul campo: la tua posizione non viene modificata',
+  // Offers
+  Offers: 'Offerte',
+  '{n} product on offer': '{n} prodotto in offerta',
+  '{n} products on offer': '{n} prodotti in offerta',
+  '{n} product on offer at {store}.': '{n} prodotto in offerta da {store}.',
+  '{n} products on offer at {store}.': '{n} prodotti in offerta da {store}.',
+  'There are no offers at the moment.': 'Al momento non ci sono offerte.',
+  'Price {price}': 'Prezzo {price}',
+  'Was {price}': 'Prima {price}',
+  'Until {day}': 'Fino al {day}',
+  'In your list': 'Nella lista',
+  'Add to list': 'Aggiungi alla lista',
+  'Take me there': 'Portami lì',
+  'Shopping list · {n} item': 'Lista della spesa · {n} prodotto',
+  'Shopping list · {n} items': 'Lista della spesa · {n} prodotti',
 };
 
 export default it;

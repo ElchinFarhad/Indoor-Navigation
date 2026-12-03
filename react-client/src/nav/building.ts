@@ -162,10 +162,30 @@ export interface RawGraph {
     attribution?: string;
     /** Product ids offered before the user searches. */
     featured?: string[];
+    /** Shown with the offers, e.g. that the prices are samples. */
+    offersNote?: string;
     floors?: RawFloor[];
   };
   nodes: RawNode[];
   products?: RawProduct[];
+  offers?: RawOffer[];
+}
+
+export interface RawOffer {
+  id: string;
+  price: number;
+  was?: number;
+  until?: string;
+}
+
+/** A product on offer, with its price in euro. */
+export interface Offer {
+  product: Product;
+  price: number;
+  /** Price before the discount. */
+  was?: number;
+  /** Last day of the offer, YYYY-MM-DD. */
+  until?: string;
 }
 
 export interface QrMount {
@@ -231,6 +251,9 @@ export class Building {
   readonly type: string;
   /** Products of a store, by name. Empty for ordinary buildings. */
   readonly products: Product[] = [];
+  /** Products on offer, biggest discount first. Offers past their last day are left out. */
+  readonly offers: Offer[] = [];
+  readonly offersNote?: string;
   /** Credit line for third-party data, or ''. */
   readonly attribution: string;
   readonly address: string;
@@ -246,6 +269,7 @@ export class Building {
     this.name = meta.name || 'Building';
     this.type = meta.type === 'store' ? 'store' : 'building';
     this.attribution = meta.attribution || '';
+    this.offersNote = meta.offersNote || undefined;
     this.address = meta.address || '';
     this.metersPerUnit = meta.metersPerUnit && meta.metersPerUnit > 0 ? meta.metersPerUnit : 0.1;
     const defaultQrSize = meta.qrSize && meta.qrSize > 0 ? meta.qrSize : 0.18;
@@ -347,6 +371,14 @@ export class Building {
       this.products.push({ id: p.id, name: p.name, section, nodeId: section.node, brand: p.brand, quantity: p.quantity, image: p.image, code: section.code });
     }
     this.products.sort((a, b) => a.name.localeCompare(b.name));
+    const today = new Date().toISOString().slice(0, 10);
+    for (const o of raw.offers || []) {
+      const product = this.product(o.id);
+      if (!product || !(o.price >= 0) || (o.until && o.until < today)) continue;
+      this.offers.push({ product, price: o.price, was: o.was, until: o.until });
+    }
+    const saving = (o: Offer) => (o.was ? (o.was - o.price) / o.was : 0);
+    this.offers.sort((a, b) => saving(b) - saving(a));
     for (const id of meta.featured || []) {
       const product = this.product(id);
       if (product) this.featured.push(product);
